@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/orchestrator.js, commit 0fbe736768a6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/orchestrator.js, commit 83000aa46507) by scripts/sync-detection.mjs. Do not edit here. */
 /* orchestrator.js — the detection pipeline, wired together
  *
  * Owns everything between "a reader did something" and "the policy says this

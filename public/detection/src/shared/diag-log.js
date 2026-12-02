@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/diag-log.js, commit 0fbe736768a6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/diag-log.js, commit 83000aa46507) by scripts/sync-detection.mjs. Do not edit here. */
 /* diag-log.js — a short, local-only record of what silently failed
  *
  * Every failure in this extension degrades to silence for the reader

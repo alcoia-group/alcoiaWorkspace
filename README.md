@@ -27,7 +27,6 @@ The app holds no business logic. Access, plans and what is stored are decided by
 ## Principles
 
 - No accuracy claims, rankings or leaderboards.
-- Receipts say "unaltered since issued".
 - Nothing is sent off the device without a visible disclosure.
 - Plain wording, no em dashes.
 
