@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 15991d668c5d) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 0fbe736768a6) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -1312,6 +1312,7 @@ export async function createHost(deps) {
   const { hasRelationCues } = await loadModule('src/content/relation-cues.js');
   const { hasArgumentCues } = await loadModule('src/content/argument-cues.js');
   const keyTermsModule = await loadModule('src/content/key-terms.js');
+  const carouselPick = await loadModule('src/content/carousel-pick.js');
   // Intelligence-architecture audit, step 5 — same shared id generator
   // intervention-policy.js itself uses for a policy-triggered 'ask', reused
   // here for the reader-initiated paths (runSessionRecall) that have no
@@ -2251,10 +2252,13 @@ export async function createHost(deps) {
   const PROBE_CAROUSEL_CAP = 3;
   async function runProbeCarousel(choices, first, decision) {
     if (!assignmentId) return false;
-    const order = [first, ...choices.filter((c) => c !== first)];
+    // Spread out, no repeated idea, new before already-tested (carousel-pick.js). A paragraph with no stored question, or one
+    // that repeats an idea already in the run, falls through to the next.
+    const order = carouselPick.orderCandidates(choices.map((c) => ({ ...c, hasEvidence: learnerEstimates.has(c.identity?.knowledgeUnitId) })), PROBE_CAROUSEL_CAP);
     const queue = [];
     for (const c of order) {
       if (queue.length >= PROBE_CAROUSEL_CAP) break;
+      if (queue.some((k) => carouselPick.sameIdea(k.text, c.text))) continue;
       const qs = await fetchQuestions(c.text, { bankOnly: true });
       if (qs.length) queue.push({ ...c, question: pickVariant(qs) });
     }
