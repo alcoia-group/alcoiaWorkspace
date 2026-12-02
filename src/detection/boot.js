@@ -1,6 +1,6 @@
 // Starts the extension's own reading detection on a workspace reading page. This mirrors the detection part of
 // the extension's content script (alcoia/src/content/content.js: ui controller, host, orchestrator, settings)
-// and nothing else: no text highlights (the workspace has its own marks), no receipts, no reading map, no
+// and nothing else: no text highlights (the workspace has its own marks), no reading map, no
 // keyboard test shortcuts. The modules are the vendored copies in public/detection/src; this file only wires them.
 //
 // assignmentId set (an assigned reading, /a/:id): outcomes, interventions, the review due-list, learner

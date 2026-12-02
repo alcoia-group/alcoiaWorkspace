@@ -23,9 +23,6 @@ export default function ReportingNotice({ className = 'this class', reportingMod
             In <strong>{className}</strong>, your instructor sees <strong>aggregate results only</strong>,
             such as “most of the class found section 2 hard.”
           </p>
-          <p>
-            Your instructor cannot see or receive a reading receipt from you in this class.
-          </p>
         </>
       )}
       {completionVisible && (

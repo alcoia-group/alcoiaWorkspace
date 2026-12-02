@@ -1,11 +1,11 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/reading-tab.js, commit 15991d668c5d) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/reading-tab.js, commit 4a869aafb8a6) by scripts/sync-detection.mjs. Do not edit here. */
 /* reading-tab.js — finds the page a reader was last looking at, for buttons on
  * extension pages (the settings page opens in its own tab, so "the active tab"
  * is the settings page itself, which has no content script).
  *
  * Picks the most recently used ordinary web, file or viewer tab in the current
  * window and sends it the same message the popup's own buttons send
- * ({ action: 'sessionRecall' }, { action: 'showReceipt' }). Nothing is stored.
+ * ({ action: 'sessionRecall' }). Nothing is stored.
  */
 
 const SKIP_PREFIXES = ['chrome-extension://', 'moz-extension://', 'chrome://', 'about:', 'edge://', 'devtools://'];
