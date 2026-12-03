@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/comprehension-monitor.js, commit b1f1adecc7cd) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/comprehension-monitor.js, commit 83000aa46507) by scripts/sync-detection.mjs. Do not edit here. */
 /* comprehension-monitor.js
    Detects readers who appear focused but may not be understanding the content.
 
