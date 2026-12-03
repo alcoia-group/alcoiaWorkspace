@@ -1,2 +1,2 @@
-alcoia extension src, commit 4a869aafb8a6
+alcoia extension src, commit b1f1adecc7cd
 110 files, copied by scripts/sync-detection.mjs
