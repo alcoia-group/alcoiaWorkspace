@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/coverage-gate.js, commit 83000aa46507) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/coverage-gate.js, commit 668f2a1ce9dd) by scripts/sync-detection.mjs. Do not edit here. */
 /* coverage-gate.js — the one function that decides "read enough to test"
  *
  * The quiz is offered at the end of reading and is triggerable from the
