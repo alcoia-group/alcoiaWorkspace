@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { fetchLearnerAnalytics, CONSOLE_URL, MARKETING_URL } from '../lib/analytics.js';
+import ExternalIcon from '../components/ExternalIcon.jsx';
 
 // Learner analytics: how the learner is actually learning, from their own private learning
 // memory. Learning state and review timing only -- no time spent, no reading speed, no
@@ -369,7 +370,7 @@ function MemoryOff({ status }) {
     <div className="notice">
       <h2>{copy[0]}</h2>
       {copy[1] && <p>{copy[1]}</p>}
-      <p><a className="button" href={`${CONSOLE_URL}/settings#learning-memory`}>Open account-based learning settings</a></p>
+      <p><a className="button" href={`${CONSOLE_URL}/settings#learning-memory`}>Open account-based learning settings<ExternalIcon /></a></p>
       <p className="muted">You can also change this in the alcoia extension&apos;s settings.</p>
     </div>
   );
@@ -379,7 +380,7 @@ function Upgrade() {
   return (
     <div className="notice">
       <h2>Learner analytics is part of the Reader and Student plans</h2>
-      <p><a className="button" href={`${MARKETING_URL}/pricing`}>See plans</a></p>
+      <p><a className="button" href={`${MARKETING_URL}/pricing`}>See plans<ExternalIcon /></a></p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { fetchMyAssignments } from '../lib/assignments.js';
 import { startExam, answerExam, nextExam, finishExam, hintExam, rephraseExam, concludeExam, examErrorKind } from '../lib/exam.js';
 import { listPersonalDocuments } from '../lib/personalDocuments.js';
 import { MARKETING_URL, CONSOLE_URL } from '../lib/analytics.js';
+import ExternalIcon from '../components/ExternalIcon.jsx';
 
 // Exam Mode: private practice on one or several readings (up to six), one problem at a time. A wrong answer gets where
 // the reasoning breaks and a small nudge, never the solution, so you can try again; hints come one at a time; the
@@ -31,7 +32,7 @@ function Upgrade() {
     <div className="notice">
       <h2>Exam Mode is part of the Reader and Student plans</h2>
       <p>Nothing is shared with anyone.</p>
-      <p><a className="button" href={`${MARKETING_URL}/pricing`}>See plans</a></p>
+      <p><a className="button" href={`${MARKETING_URL}/pricing`}>See plans<ExternalIcon /></a></p>
     </div>
   );
 }
@@ -239,7 +240,7 @@ export default function ExamPage() {
             <span>{q.modeLabel ?? q.levelLabel} · from {exam.sources?.length > 1 ? `${q.source.label}, ` : ''}paragraph {q.paragraph}</span>
             {exam.personalized
               ? <span className="muted">Choosing questions from your earlier answers.</span>
-              : <span className="muted">Learning memory is off, so questions are chosen from the reading alone. <a href={`${CONSOLE_URL}/settings#learning-memory`}>Settings</a></span>}
+              : <span className="muted">Learning memory is off, so questions are chosen from the reading alone. <a href={`${CONSOLE_URL}/settings#learning-memory`}>Settings<ExternalIcon /></a></span>}
           </div>
           <p className="exam-question">{q.text}</p>
           {phase === 'question' && q.hints?.length > 0 && (

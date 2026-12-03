@@ -340,8 +340,8 @@ export default function SlideViewer({ content, title, asset, onDownload, marks, 
           {bankId && bankItems && (
             <ProveSkip personal={Boolean(asset.personalId)} assignmentId={bankId} sessionToken={asset.sessionToken} items={bankItems} start={index + 1} config={skipConfig} onSkip={(slide) => go(slide - 1)} />
           )}
-          <button type="button" className="secondary" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">←</button>
-          <button type="button" className="secondary" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">→</button>
+          <button type="button" className="secondary" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">Previous</button>
+          <button type="button" className="secondary" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">Next</button>
           <button type="button" className="secondary" onClick={fs.toggle}>{fs.active ? 'Exit full screen' : 'Full screen'}</button>
           {onDownload && <button type="button" className="secondary" onClick={onDownload}>Download</button>}
         </span>
