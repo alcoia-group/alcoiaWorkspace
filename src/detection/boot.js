@@ -56,7 +56,7 @@ export async function startDetection({ assignmentId = null, observers = null, lo
   const platform = createPlatform({ apiBase: API_BASE_URL, getSession, detectionBase: DETECTION_BASE });
   onStop(installPlatform(platform));
   const { chrome } = platform;
-  globalThis.__ALCOIA_PLATFORM__ = { backendOrigin: new URL(API_BASE_URL).origin, readerOrigin: window.location.origin };
+  globalThis.__ALCOIA_PLATFORM__ = { backendOrigin: new URL(API_BASE_URL).origin, readerOrigin: window.location.origin, noQuizOffer: true };
   // config.js reads __ALCOIA_PLATFORM__ once, when it first runs; the origins do not change within a page.
   await import(/* @vite-ignore */ `${DETECTION_BASE}/src/shared/config.js`);
   if (stopped) return stop;
