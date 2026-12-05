@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/interaction-signals.js, commit d06853473624) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/interaction-signals.js, commit 48b498f2f5a9) by scripts/sync-detection.mjs. Do not edit here. */
 /* interaction-signals.js — selection, copy, and the blur/return signature
  *
  * Selection and copy are the highest-precision events available: the reader

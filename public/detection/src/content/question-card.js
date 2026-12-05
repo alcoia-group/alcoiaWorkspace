@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit d06853473624) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 48b498f2f5a9) by scripts/sync-detection.mjs. Do not edit here. */
 /* question-card.js — the retrieval question, in front of the reader
  *
  * The primary intervention. Answering is what produces the only ground truth
@@ -562,6 +562,12 @@ export function createQuestionCard(deps = {}) {
     if (!text || typeof text !== 'string' || !text.trim()) return false;
 
     const isRepair = kind === 'repair';
+    // An everyday example (server layout 'connection') comes after a fixed English marker; it is shown apart, under its
+    // own label, so the reader can tell the reading's claim from the bridge to it.
+    const EVERYDAY = '\n\nAn everyday example, not from your reading:';
+    const cut = text.indexOf(EVERYDAY);
+    const everyday = cut >= 0 ? text.slice(cut + EVERYDAY.length).trim() : '';
+    if (cut >= 0) text = text.slice(0, cut).trim();
     const lang = uiLang();
     const L = (key, vars) => t(key, lang, vars);
     const fingerprint = (isRepair ? 'r-' : 'x-') + text.slice(0, 80).trim();
@@ -585,6 +591,7 @@ export function createQuestionCard(deps = {}) {
       <div class="sra-popup-body">
         ${context.focusSentence ? `<div class="sra-q-about">${esc(L('card.aboutSentence'))}</div>` : ''}
         <div class="sra-q-explain sra-explain-text">${context.focusSentence ? esc(text) : renderHighlightedExplanation(text, esc)}</div>
+        ${everyday ? `<div class="sra-q-everyday"><div class="sra-q-about">${esc(L('card.everyday'))}</div><div class="sra-q-explain">${esc(everyday)}</div></div>` : ''}
         <div class="sra-q-about sra-q-check">${esc(L('card.checkText'))}</div>
         ${why.html}
       </div>

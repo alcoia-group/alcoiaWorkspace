@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit d06853473624) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 48b498f2f5a9) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -718,7 +718,7 @@ export async function createHost(deps) {
       // paragraph that has already had help: never the same layout again while another is left.
       const failed = unitId ? transferTracker?.avoidStyleFor(unitId) : null;
       const avoid = [failed, ...helpUsedOn(paragraphKey)].filter(Boolean);
-      return styleModule ? styleModule.chooseStyle(list, Math.random, { ...(avoid.length ? { avoid } : {}), ...(prefer ? { prefer } : {}) }) : null;
+      return styleModule ? styleModule.chooseStyle(list, Math.random, { names: styleModule.styleNamesFor?.(self.ALCOIA_CONFIG), ...(avoid.length ? { avoid } : {}), ...(prefer ? { prefer } : {}) }) : null;
     } catch (e) { return null; }
   }
   function noteStyleShown(mode, style, paragraphKey) {
@@ -1630,6 +1630,8 @@ export async function createHost(deps) {
    * does dismissing this card. */
   function showQuizOffer(result) {
     if (!s().assistantEnabled) return;
+    // The workspace has no quiz page (that page is the extension's own); it ends a reading with Explain it back instead.
+    if (globalThis.__ALCOIA_PLATFORM__?.noQuizOffer) return;
     // The end-of-reading offer is a check, not detection: it follows the checks' own back-off (or an explicit snooze), not the detector's.
     try { const st = orchestratorRef?.interventionPolicy.stats(); if (st && (st.checkStage >= 2 || st.snoozeStopped)) { maybeAskBeta(); return; } } catch (e) {}
     const fingerprint = 'quiz-offer-' + (result.key || 'doc');
