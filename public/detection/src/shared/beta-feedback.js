@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/beta-feedback.js, commit 668f2a1ce9dd) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/beta-feedback.js, commit d06853473624) by scripts/sync-detection.mjs. Do not edit here. */
 /* BETA-FEEDBACK: this whole file goes when the beta ends (alcoiaServer docs/beta-feedback-plan.md, "Removing it").
  *
  * The beta questions asked once at the end of a reading: "How often did Alcoia interrupt you on this page?" (sent with
@@ -66,7 +66,8 @@ export function createBetaFeedback(opts = {}) {
   // How the reader treated the cards on this page, for the "how often" question. Counts only.
   function noteClosed() { closed += 1; }
   function noteSnooze() { snoozes += 1; }
-  function noteQuietStage(stage) { if (stage === 'reduced' || stage === 'stopped') quietStage = stage; }
+  // The scheduled checks keep their own back-off; the server's closed list takes only the detector's stage, so theirs is not sent.
+  function noteQuietStage(stage, checks) { if (checks) return; if (stage === 'reduced' || stage === 'stopped') quietStage = stage; }
   const interruptionCounts = () => ({ cardsShown: cards.length, cardsClosed: closed, snoozes, quietStage });
 
   function noteCard(id, { type, policyAction, unitId, text } = {}) {
