@@ -9,6 +9,14 @@ import BetaRemembered from './BetaRemembered.jsx'; // BETA-FEEDBACK
 const dayLong = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
+// "From Cell respiration. You first met this on 3 November and needed an explanation then."
+const WHY = { helped: 'and needed an explanation then', missed: 'and missed it then', kept_up: 'and got it right then' };
+function origin(r) {
+  const from = r.reading ? `From ${r.reading}.` : '';
+  if (!r.firstMet) return from;
+  return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
+}
+
 export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   // With assignmentId (the reader page) only that reading's due checks are shown, and not the Kept list.
   const [kept, setKept] = useState([]);
@@ -58,7 +66,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
           )}
           {open && !result && (
             <div>
-              {open.reading && <p className="muted small">{open.reading}</p>}
+              {(open.reading || open.firstMet) && <p className="muted small">{origin(open)}</p>}
               <p><strong>{open.question}</strong></p>
               <ul className="ov-list">
                 {open.choices.map((c) => (
@@ -73,6 +81,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
               {result.error ? <p className="alert alert-error">That did not save. Try again in a moment.</p> : (
                 <>
                   <p><strong>{result.correct ? 'Right.' : 'Not this time.'}</strong> {result.explanation}</p>
+                  {result.span && <p className="muted small">From the reading: &ldquo;{result.span}&rdquo;</p>}
                   {result.thenAndNow?.missedAt && <p className="muted">On {dayLong(result.thenAndNow.missedAt)} this was hard for you. Today you got it without help.</p>}
                   {/* BETA-FEEDBACK */}
                   {betaOn && !betaAsked && <BetaRemembered sessionToken={sessionToken} />}
