@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit ad7a630533e1) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 48b498f2f5a9) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -718,7 +718,7 @@ export async function createHost(deps) {
       // paragraph that has already had help: never the same layout again while another is left.
       const failed = unitId ? transferTracker?.avoidStyleFor(unitId) : null;
       const avoid = [failed, ...helpUsedOn(paragraphKey)].filter(Boolean);
-      return styleModule ? styleModule.chooseStyle(list, Math.random, { ...(avoid.length ? { avoid } : {}), ...(prefer ? { prefer } : {}) }) : null;
+      return styleModule ? styleModule.chooseStyle(list, Math.random, { names: styleModule.styleNamesFor?.(self.ALCOIA_CONFIG), ...(avoid.length ? { avoid } : {}), ...(prefer ? { prefer } : {}) }) : null;
     } catch (e) { return null; }
   }
   function noteStyleShown(mode, style, paragraphKey) {
