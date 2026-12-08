@@ -17,6 +17,15 @@ function origin(r) {
   return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
 }
 
+// Where an idea sits on the ladder: box 1 (check again tomorrow) to box 5 (a month), and how much work it needs.
+const NEEDS = { worst: 'Needs the most work: something you wrote did not match the reading.', high: 'Needs work: it has not stuck yet.', medium: 'Needs work: you asked for help here.' };
+function ladderLine(r) {
+  const parts = [];
+  if (NEEDS[r.needsWork]) parts.push(NEEDS[r.needsWork]);
+  if (r.box) parts.push(`Box ${r.box} of 5.`);
+  return parts.join(' ');
+}
+
 export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   // With assignmentId (the reader page) only that reading's due checks are shown, and not the Kept list.
   const [kept, setKept] = useState([]);
@@ -60,13 +69,14 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
           <div className="ov-card-head"><h2 id="ov-review">Ready to check again</h2></div>
           {!open && (
             <>
-              <p className="muted small">{due.length === 1 ? 'One idea is' : `${due.length} ideas are`} due for a quick check. Each takes under a minute.</p>
+              <p className="muted small">{due.length === 1 ? 'One idea is' : `${due.length} ideas are`} due for a quick check, the ones that need the most work first. Each takes under a minute.</p>
               <button type="button" className="button secondary" onClick={() => setOpen(due[0])}>Start</button>
             </>
           )}
           {open && !result && (
             <div>
               {(open.reading || open.firstMet) && <p className="muted small">{origin(open)}</p>}
+              {ladderLine(open) && <p className="muted small">{ladderLine(open)}</p>}
               <p><strong>{open.question}</strong></p>
               <ul className="ov-list">
                 {open.choices.map((c) => (

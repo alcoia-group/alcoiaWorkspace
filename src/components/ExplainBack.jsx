@@ -23,6 +23,7 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [comingBack, setComingBack] = useState({ checkLater: 0, lookAgain: 0 });
   // Handed in before, on this device or any other: it never shows again.
   const [used, setUsed] = useState(() => wasUsedHere(assignmentId));
   const [hidden, setHidden] = useState(false);
@@ -87,6 +88,7 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
     try {
       const res = await submitExplainBack(assignmentId, text, sessionToken, personal);
       setFeedback(res.ideas);
+      setComingBack({ checkLater: res.checkLater ?? 0, lookAgain: res.lookAgain ?? 0 });
       setUsed(true);
       saveLastFeedback(assignmentId, res.ideas);
     } catch (err) {
@@ -133,6 +135,14 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
               </li>
             ))}
           </ul>
+          {comingBack.lookAgain > 0 && (
+            <p className="muted">
+              {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} {comingBack.lookAgain === 1 ? 'It' : 'They'} will come back as a quick check, and the ones that need the most work come first.
+            </p>
+          )}
+          {comingBack.lookAgain === 0 && comingBack.checkLater > 0 && (
+            <p className="muted">Parts of what you wrote will come back as quick checks over the next days, so they stay with you.</p>
+          )}
           <div className="explain-back-actions">
             <button type="button" onClick={() => setHidden(true)}>Done</button>
           </div>
