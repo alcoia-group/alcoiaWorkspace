@@ -64,3 +64,6 @@ Selecting text in a reading opens the highlight toolbar; it now also offers thre
 
 ## 5 December 2026 (everyday examples)
 Detection re-synced (extension branch `connection-examples`): the "everyday example" way of explaining and its labelled box. Off unless both `ALCOIA_CONFIG.CONNECTION_EXAMPLES` (from the copied extension config) and the server switch `FEATURE_CONNECTION_EXAMPLES` are on. Build and 48 tests pass; not checked in a browser.
+
+## 8 December 2026 (explain it back and the review ladder)
+After "Check my explanation", the panel says how many things the student wrote did not match the reading and that they come back as quick checks (`checkLater`, `lookAgain` from the server); nothing new is sent. "Ready to check again" shows each idea's box (1 to 5) and, for ideas that need work, why, and lists the ones needing the most work first (the server ranks them). Build and 48 tests pass; not checked in a browser.
