@@ -43,12 +43,12 @@ export default function SignInPage() {
         <Logo adaptive className="logo-auth" />
         {state === 'sent' ? (
           <>
-            <h2>Check your email</h2>
+            <h1>Check your email</h1>
             <p>If that address can sign in, a link is on its way. It works once and expires soon.</p>
           </>
         ) : (
           <form onSubmit={handleSubmit}>
-            <h2>Sign in</h2>
+            <h1>Sign in</h1>
             <p>Enter your email address and we will send you a sign-in link.</p>
             <label htmlFor="email">Email</label>
             <input id="email" type="email" required autoComplete="email" value={email}
