@@ -56,7 +56,8 @@ export default function LtiJoinPage() {
     if (launch.kind !== 'session' || launch.used) return;
     launch.used = true;
     signIn({ sessionToken: launch.sessionToken, kind: 'lti' });
-    navigate('/assignments', { replace: true });
+    // An instructor lands on their results; a student has none, and the results page sends them on to their readings.
+    navigate('/results', { replace: true });
   }, [launch, signIn, navigate]);
 
   async function agree() {

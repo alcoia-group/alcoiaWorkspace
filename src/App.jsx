@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import SignInPage from './pages/SignInPage.jsx';
 import VerifyPage from './pages/VerifyPage.jsx';
 import AssignmentsPage from './pages/AssignmentsPage.jsx';
+import ResultsPage from './pages/ResultsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ReaderGate from './components/ReaderGate.jsx';
 import InvitePage from './pages/InvitePage.jsx';
@@ -34,6 +35,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/home" element={<HomePage />} />
           <Route path="/assignments" element={<AssignmentsPage />} />
+          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results/:assignmentId" element={<ResultsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/analytics/subjects" element={<SubjectsPage />} />
           <Route path="/files" element={<FilesPage />} />
