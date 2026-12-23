@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiPost, ApiError } from '../lib/api.js';
 
 const ERRORS = {
@@ -6,12 +6,32 @@ const ERRORS = {
   code_expired: 'That code has expired. Send a new one.',
   code_used: 'That code has already been used. Send a new one.',
   too_many_attempts: 'Too many wrong tries for that code. Send a new one.',
+  resend_too_soon: 'Wait a moment before asking for another code.',
+  magic_link_rate_limit: 'Too many emails to this address. Wait 15 minutes.',
   code_rate_limit: 'Too many tries from this network. Wait a few minutes.',
 };
 
 // One field, not six boxes: phones can fill it from the email, pasting works, and a screen reader
 // reads it as one value. It takes focus when shown and checks itself at the sixth digit.
-export default function CodeEntry({ requestId, onSignedIn }) {
+export default function CodeEntry({ requestId, onSignedIn, onResend }) {
+  // Matches the server's wait between codes. The parent remounts this for each new code.
+  const [wait, setWait] = useState(30);
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  async function resend() {
+    setError('');
+    setWait(30);
+    try {
+      await onResend();
+    } catch (err) {
+      setError(ERRORS[err instanceof ApiError ? err.code : null] ?? 'Could not send a new code. Try again.');
+    }
+  }
+
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -72,6 +92,11 @@ export default function CodeEntry({ requestId, onSignedIn }) {
       </div>
       <p role="status">{busy ? 'Signing in' : ''}</p>
       {error && <p id="signin-code-error" role="alert" className="alert alert-error">{error}</p>}
+      <p>
+        <button type="button" className="link-button" onClick={resend} disabled={wait > 0}>
+          {wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}
+        </button>
+      </p>
     </div>
   );
 }

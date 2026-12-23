@@ -31,11 +31,12 @@ export default function SignInPage() {
       if (location.state?.from) setReturnPath(location.state.from);
       setState('sent');
     } catch (err) {
-      setMessage(
-        err instanceof ApiError && err.code === 'invalid_email'
-          ? 'That doesn’t look like an email address.'
-          : 'Could not send the link. Check your connection and try again.',
-      );
+      const known = {
+        invalid_email: 'That doesn’t look like an email address.',
+        resend_too_soon: 'We just sent a code. Wait 30 seconds before asking again.',
+        magic_link_rate_limit: 'Too many emails to this address. Wait 15 minutes.',
+      };
+      setMessage(known[err instanceof ApiError ? err.code : null] ?? 'Could not send the email. Check your connection and try again.');
       setState('error');
     }
   }
@@ -53,13 +54,17 @@ export default function SignInPage() {
                 <CodeEntry
                   key={requestId}
                   requestId={requestId}
+                  onResend={async () => {
+                    const sent = await apiPost('/api/auth/magic-link', { email: email.trim(), kind: 'console', app: 'workspace', code: true });
+                    setRequestId(sent?.requestId ?? null);
+                  }}
                   onSignedIn={(body) => {
                     takePendingEmail();
                     takeReturnPath();
                     signIn({ sessionToken: body.sessionToken, kind: body.kind, expiresAt: body.expiresAt, email: email.trim() });
                   }}
                 />
-                <p><button type="button" className="link-button" onClick={() => { setRequestId(null); setState('idle'); }}>Send a new code</button></p>
+                <p><button type="button" className="link-button" onClick={() => { setRequestId(null); setState('idle'); }}>Use a different email</button></p>
               </>
             ) : (
               <p>If that address can sign in, a link is on its way. It works once and expires soon.</p>

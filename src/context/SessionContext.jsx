@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
+import { apiPost } from '../lib/api.js';
 import { getSession, setSession as persistSession, clearSession as clearPersistedSession } from '../lib/session.js';
 
 const SessionContext = createContext(null);
@@ -14,11 +15,8 @@ export function SessionProvider({ children }) {
         setSessionState(sessionData);
       },
       signOut() {
-        // No server-side revoke endpoint exists yet (the server has no
-        // /api/auth/logout) -- this clears the credential this app holds.
-        // The session token itself remains valid server-side until its
-        // own TTL expires; there is currently nothing this app can do
-        // about that beyond not holding onto it.
+        // Revoke on the server too. Best effort: signing out here must work offline.
+        if (session?.sessionToken) apiPost('/api/auth/sign-out', {}, { sessionToken: session.sessionToken }).catch(() => {});
         clearPersistedSession();
         setSessionState(null);
       },

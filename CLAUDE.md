@@ -70,3 +70,6 @@ After "Check my explanation", the panel says how many things the student wrote d
 
 ## 23 December 2026 (sign-in code)
 The sign-in page takes a six-digit code from the email (`components/CodeEntry.jsx`: six boxes over one input, focused, checks itself at the sixth digit, no Enter) and the link still works. Also fixed: the sign-in headings were unreadable in dark mode. Checked in Chromium against a local server at 390 px, not on a real phone.
+
+## 23 December 2026 (resend and sign-out)
+"Send a new code" on the code screen, with a 30 second countdown. Signing out also ends the session on the server.
