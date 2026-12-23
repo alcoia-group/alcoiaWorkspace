@@ -44,22 +44,32 @@ export default function CodeEntry({ requestId, onSignedIn }) {
   return (
     <div className="code-entry">
       <label htmlFor="signin-code">Six-digit code</label>
-      <input
-        id="signin-code"
-        ref={input}
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="[0-9]*"
-        value={code}
-        onChange={handleChange}
-        readOnly={busy}
-        // The person has just asked for a code; typing it is the only thing to do here.
-        // eslint-disable-next-line jsx-a11y/no-autofocus
-        autoFocus
-        aria-describedby={error ? 'signin-code-error' : undefined}
-        aria-invalid={error ? 'true' : undefined}
-      />
+      {/* One real input lies over six drawn boxes, so paste, phone autofill and screen readers still work. */}
+      <div className="code-boxes">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} aria-hidden="true" className={i === Math.min(code.length, 5) ? 'code-box current' : 'code-box'}>
+            {code[i] ?? ''}
+          </span>
+        ))}
+        <input
+          id="signin-code"
+          ref={input}
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          value={code}
+          onChange={handleChange}
+          // Typing always goes on the end; there is no visible cursor to move.
+          onSelect={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
+          readOnly={busy}
+          // The person has just asked for a code; typing it is the only thing to do here.
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+          aria-describedby={error ? 'signin-code-error' : undefined}
+          aria-invalid={error ? 'true' : undefined}
+        />
+      </div>
       <p role="status">{busy ? 'Signing in' : ''}</p>
       {error && <p id="signin-code-error" role="alert" className="alert alert-error">{error}</p>}
     </div>

@@ -848,8 +848,10 @@ html.is-fullscreen[data-bars='hidden'] .pdf-viewer .slides-rail { top: 0; max-he
 
 /* Sign-in code */
 .code-entry { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 16px 0 8px; text-align: center; }
-.code-entry input { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 28px; letter-spacing: 0.35em; text-align: center; padding: 10px 0 10px 0.35em; width: 100%; box-sizing: border-box; border: 1px solid #c7cdd1; border-radius: 3px; }
+/* Six boxes drawn under one see-through input. */
+.code-boxes { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 300px; margin: 0 auto; }
+.code-box { display: flex; align-items: center; justify-content: center; height: 52px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 6px; font: 600 24px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+.code-boxes:focus-within .code-box.current { border-color: #7e62ae; box-shadow: 0 0 0 2px #7e62ae; }
+.code-boxes input, .code-boxes input:focus { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; color: transparent !important; caret-color: transparent; font-size: 16px; }
+.code-boxes input::selection { background: transparent; }
 .code-entry [role='status']:empty { display: none; }
-@media (prefers-color-scheme: dark) {
-  .signin-box .code-entry input { background: #1c2026; border: 1px solid #4a525d; border-radius: 3px; color: #f1f3f5; }
-}

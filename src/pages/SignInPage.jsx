@@ -73,7 +73,7 @@ export default function SignInPage() {
             <input id="email" type="email" required autoComplete="email" value={email}
               onChange={(e) => setEmail(e.target.value)} />
             <button type="submit" className="block" disabled={state === 'sending'}>
-              {state === 'sending' ? 'Sending' : 'Email me a code'}
+              {state === 'sending' ? 'Sending' : 'Email me a code and link'}
             </button>
             {state === 'error' && <p className="alert alert-error">{message}</p>}
           </form>

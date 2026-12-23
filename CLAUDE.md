@@ -69,4 +69,4 @@ Detection re-synced (extension branch `connection-examples`): the "everyday exam
 After "Check my explanation", the panel says how many things the student wrote did not match the reading and that they come back as quick checks (`checkLater`, `lookAgain` from the server); nothing new is sent. "Ready to check again" shows each idea's box (1 to 5) and, for ideas that need work, why, and lists the ones needing the most work first (the server ranks them). Build and 48 tests pass; not checked in a browser.
 
 ## 23 December 2026 (sign-in code)
-The sign-in page takes a six-digit code from the email (`components/CodeEntry.jsx`: focused, checks itself at the sixth digit, no Enter) and the link still works. Also fixed: the sign-in headings were unreadable in dark mode. Checked in Chromium against a local server at 390 px, not on a real phone.
+The sign-in page takes a six-digit code from the email (`components/CodeEntry.jsx`: six boxes over one input, focused, checks itself at the sixth digit, no Enter) and the link still works. Also fixed: the sign-in headings were unreadable in dark mode. Checked in Chromium against a local server at 390 px, not on a real phone.
