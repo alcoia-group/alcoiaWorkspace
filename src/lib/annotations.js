@@ -67,15 +67,20 @@ export const highlightNames = () => ['hl', 'ul', 'wv', 'st'].flatMap((k) => [...
 
 // The reader's choice (and the custom colours they made) stay on this device.
 const COLOR_PREF_KEY = 'alcoia_highlight_color';
+const INK_PREF_KEY = 'alcoia_ink_color'; // lines, pen, shapes and typed text; the highlighter keeps its own
 const RECENT_KEY = 'alcoia_recent_colors';
 export const RECENT_MAX = 6;
-export function loadColorChoice() {
+function loadChoice(key, fallback) {
   try {
-    const v = localStorage.getItem(COLOR_PREF_KEY);
-    return COLORS[v] || isCustomColor(v) ? v : 'yellow';
-  } catch { return 'yellow'; }
+    const v = localStorage.getItem(key);
+    return COLORS[v] || isCustomColor(v) ? v : fallback;
+  } catch { return fallback; }
 }
-export function saveColorChoice(v) { try { localStorage.setItem(COLOR_PREF_KEY, v); } catch { /* storage blocked: lasts this visit */ } }
+function saveChoice(key, v) { try { localStorage.setItem(key, v); } catch { /* storage blocked: lasts this visit */ } }
+export const loadColorChoice = () => loadChoice(COLOR_PREF_KEY, 'yellow');
+export const saveColorChoice = (v) => saveChoice(COLOR_PREF_KEY, v);
+export const loadInkChoice = () => loadChoice(INK_PREF_KEY, 'blue');
+export const saveInkChoice = (v) => saveChoice(INK_PREF_KEY, v);
 export function loadRecentColors() {
   try {
     const raw = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
@@ -238,20 +243,22 @@ export function caretAtPoint(x, y) {
 
 const KEY = (docKey) => `alcoia_workspace_marks_${docKey}`;
 
+export const noMarks = () => ({ items: [], strokes: [], stickies: [], notes: [], texts: [], bookmarks: [] });
+export const countMarks = (m) => Object.values(m).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
+
 export function loadMarks(docKey) {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY(docKey)) ?? 'null');
     if (raw && raw.v === 1) {
-      return { items: raw.items ?? [], strokes: raw.strokes ?? [], stickies: raw.stickies ?? [], notes: raw.notes ?? [] };
+      return { items: raw.items ?? [], strokes: raw.strokes ?? [], stickies: raw.stickies ?? [], notes: raw.notes ?? [], texts: raw.texts ?? [], bookmarks: raw.bookmarks ?? [] };
     }
   } catch { /* unreadable: start empty */ }
-  return { items: [], strokes: [], stickies: [], notes: [] };
+  return noMarks();
 }
 
 export function saveMarks(docKey, marks) {
   try {
-    const empty = marks.items.length + marks.strokes.length + (marks.stickies?.length ?? 0) + (marks.notes?.length ?? 0) === 0;
-    if (empty) localStorage.removeItem(KEY(docKey));
+    if (countMarks(marks) === 0) localStorage.removeItem(KEY(docKey));
     else localStorage.setItem(KEY(docKey), JSON.stringify({ v: 1, ...marks }));
     return true;
   } catch { return false; }
@@ -265,14 +272,20 @@ export const clamp01 = (n) => Math.min(1, Math.max(0, n));
 export function marksToMarkdown(title, items, extra = {}) {
   const stickies = extra.stickies ?? [];
   const notes = extra.notes ?? [];
+  const texts = extra.texts ?? [];
+  const bookmarks = extra.bookmarks ?? [];
   const rows = [
     ...items.map((it) => ({ type: 'mark', scope: it.scope, pos: it.start, it })),
+    ...bookmarks.map((b) => ({ type: 'bookmark', scope: b.scope, pos: -2 + b.y / 10, it: b })),
+    ...texts.map((t) => ({ type: 'text', scope: t.scope, pos: -1 + t.y / 10, it: t })),
     ...stickies.map((st) => ({ type: 'sticky', scope: st.scope, pos: -1 + st.y / 10, it: st })),
   ].sort((a, b) => scopeOrder(a.scope) - scopeOrder(b.scope) || a.pos - b.pos);
   const lines = [`# Notes on ${title}`, ''];
   let last = null;
   for (const r of rows) {
     if (r.scope !== last) { lines.push(`## ${scopeLabel(r.scope)}`, ''); last = r.scope; }
+    if (r.type === 'bookmark') { lines.push(`*Bookmark: ${r.it.label || 'no name'}*`, ''); continue; }
+    if (r.type === 'text') { lines.push('*Text on the page*', '', r.it.text || '(empty)', ''); continue; }
     if (r.type === 'sticky') {
       lines.push(`*Sticky note, ${Math.round(r.it.y * 100)}% down the page*`, '', r.it.text || '(empty)', '');
       continue;

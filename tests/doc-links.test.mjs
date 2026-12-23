@@ -46,7 +46,7 @@ test('resolvePdfDest follows named and explicit destinations', async () => {
 import { fontStack, readableColor } from '../src/lib/docLinks.js';
 
 test('fontStack keeps the file\'s font first, adds a free stand-in, and refuses odd names', () => {
-  assert.equal(fontStack('Calibri'), "'Calibri', 'Carlito', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif");
+  assert.equal(fontStack('Calibri'), "'Calibri', 'Carlito', 'Atkinson Next', ui-sans-serif, system-ui, sans-serif");
   assert.match(fontStack('Georgia'), /^'Georgia', 'Literata'/);
   assert.equal(fontStack("x';}body{"), undefined);
   assert.equal(fontStack(undefined), undefined);

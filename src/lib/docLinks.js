@@ -59,7 +59,7 @@ const STAND_IN = { calibri: 'Carlito', cambria: 'Caladea', arial: 'Liberation Sa
 export function fontStack(font) {
   if (typeof font !== 'string' || !/^[A-Za-z0-9 ._&+-]{1,64}$/.test(font)) return undefined;
   const standIn = STAND_IN[font.toLowerCase()];
-  const fallback = SERIF.test(font) ? "'Literata', Georgia, serif" : "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
+  const fallback = SERIF.test(font) ? "'Literata', Georgia, serif" : "'Atkinson Next', ui-sans-serif, system-ui, sans-serif";
   return `'${font}', ${standIn ? `'${standIn}', ` : ''}${fallback}`;
 }
 
