@@ -193,7 +193,7 @@ export function summarise(identity, marks = { items: [], strokes: [], stickies: 
     hardParts,
     keyParts: key,
     hardCount: rows.filter((r) => r.hard > 0).length,
-    marks: { highlights: marks.items.length, notes: (marks.notes ?? []).length + (marks.stickies ?? []).length, drawings: marks.strokes.length },
+    marks: { highlights: marks.items.length, notes: (marks.notes ?? []).length + (marks.stickies ?? []).length + (marks.texts ?? []).length, drawings: marks.strokes.length },
     timeMs: rows.reduce((n, r) => n + r.timeMs, 0),
   };
 }
@@ -296,6 +296,7 @@ export async function importBundle({ id, docKey, current, bundle }) {
   };
   if (bundle.marks && Array.isArray(bundle.marks.items)) saveMarks(docKey, {
     items: bundle.marks.items, strokes: bundle.marks.strokes ?? [], stickies: bundle.marks.stickies ?? [], notes: bundle.marks.notes ?? [],
+    texts: bundle.marks.texts ?? [], bookmarks: bundle.marks.bookmarks ?? [],
   });
   return saveIdentity(id, merged);
 }

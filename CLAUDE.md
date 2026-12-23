@@ -73,3 +73,11 @@ The sign-in page takes a six-digit code from the email (`components/CodeEntry.js
 
 ## 23 December 2026 (resend and sign-out)
 "Send a new code" on the code screen, with a 30 second countdown. Signing out also ends the session on the server.
+
+## 23 December 2026 (identity and reading tools)
+`src/identity.css` (after `index.css`) carries the shared identity (rules: `alcoiaWeb/docs/design-identity.md`): petal ground, leaf ink, Atkinson Hyperlegible Next. The document keeps its own fonts and white page.
+The reading tools are one grouped ribbon (`Annotator.jsx`, `ToolMenu.jsx`, `ToolIcon.jsx`; names drop out under 1180 px, tooltips stay). New: undo and redo (`lib/markHistory.js`, Ctrl+Z / Ctrl+Y, adding or removing a mark is its own step, typing merges), a marker, line / arrow / box / circle (`lib/shapes.js`), text typed on the page, and named bookmarks. Pen, lines, shapes and typed text share an ink colour (`alcoia_ink_color`, blue at first); the highlighter and marker keep theirs. Everything is still on the device only, in the same store with two more lists (`texts`, `bookmarks`); older marks load unchanged. Typed text is a field inside a `data-anno-skip` layer, so detection never reads it. The menu on a selection opens above the text when there is no room below.
+Help cards were restyled in the extension and synced. Run `node scripts/sync-detection.mjs` again after the extension is committed so the file headers name the right commit, and restart a running dev server (Vite caches the list of public files).
+Checked: 52 tests, build, Chromium at 1440, 1024, 768 and 390 px with the API mocked (highlight, underline, pen, arrow, box, text, bookmark, undo, redo, a question answered to the end). PDF checked too (arrow, marker, text, bookmark, eraser). Not checked: slide readings with the new tools, a real touch screen, Safari, Firefox.
+
+Same day: right answers are green and wrong ones red, on the help cards (synced from the extension) and on the skip and review questions (`.prep-choice`).

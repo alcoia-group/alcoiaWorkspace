@@ -29,7 +29,7 @@ const SlideLinkContext = createContext(null);
 // placeholders).
 
 const SERIF = /times|georgia|garamond|cambria|palatino|book|minion|serif/i;
-const stackFor = (font) => (font ? `'${font.replace(/'/g, '')}', ${SERIF.test(font) ? "'Literata', Georgia, serif" : "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif"}` : 'inherit');
+const stackFor = (font) => (font ? `'${font.replace(/'/g, '')}', ${SERIF.test(font) ? "'Literata', Georgia, serif" : "'Atkinson Next', ui-sans-serif, system-ui, sans-serif"}` : 'inherit');
 const ALIGN = { l: 'left', ctr: 'center', r: 'right', just: 'justify' };
 
 // A link in a slide: a web address (new tab) or another slide. Clicks never reach the stage,

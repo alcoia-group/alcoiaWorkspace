@@ -1,0 +1,147 @@
+/* The shared Alcoia identity in the workspace (rules: alcoiaWeb/docs/design-identity.md).
+   The document is the reader's own and keeps its own fonts and white page. What changes is around it:
+   petal ground, leaf ink, Atkinson for everything the workspace says, and the reading tools. */
+
+:root { --r: 6px; --petal: #DCCFF0; --petal-light: #EDE6F8; --petal-pale: #F7F4FC; }
+button, .button { border-radius: 4px; }
+button.secondary, .button.secondary { border: 1.5px solid var(--field-border); }
+button.secondary:hover:not(:disabled) { border-color: var(--ink); background: #fff; }
+.global-bar { height: 52px; font-size: 15px; }
+.global-nav a { padding: 15px 0 13px; border-bottom-width: 4px; }
+.global-nav a.active { border-bottom-color: var(--petal); }
+.global-bar .beta-badge { border: 0; padding: 0; font-size: 13px; letter-spacing: 0; color: var(--petal); }
+.avatar { background: var(--petal); }
+.crumbs { border-bottom: 0; padding-bottom: 6px; }
+.crumb-left { font-size: 14px; }
+
+/* ── reading tools ───────────────────────────────────────────────────── */
+.annotator-bar { background: #fff; border-bottom: 1px solid var(--field-border); padding: 6px 12px; }
+.annotator .tool { border: 0; border-radius: 4px; color: var(--ink); font-weight: 500; font-size: 13px; }
+.annotator .tool:hover:not(:disabled) { background: var(--petal-light); }
+.annotator .tool.on, .annotator .tool.on:hover { background: var(--petal); color: var(--ink); }
+.annotator .tool:disabled { opacity: 0.38; }
+
+.ribbon { gap: 4px 0; align-items: stretch; }
+.ribbon-group { display: inline-flex; align-items: stretch; gap: 1px; padding: 0 8px; border-right: 1px solid var(--field-border); }
+.ribbon-group:first-child { padding-left: 0; }
+.ribbon-end { margin-left: auto; border-right: 0; padding-right: 0; }
+.ribbon-group:has(+ .ribbon-end) { border-right: 0; }
+.ribbon .tool { display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 50px; padding: 6px 6px 5px; line-height: 1.15; white-space: nowrap; }
+.tool-face { display: flex; align-items: center; justify-content: center; height: 26px; }
+.tool-menu { position: relative; display: inline-flex; }
+.annotator .ribbon .split-main { border-radius: 4px 0 0 4px; padding-right: 3px; display: inline-flex; min-width: 46px; }
+.annotator .ribbon .split-arrow { min-width: 0; border-radius: 0 4px 4px 0; justify-content: center; padding: 0 5px; }
+.tool-menu:hover .tool:not(.on) { background: var(--petal-pale); }
+.tool-menu .tool:hover:not(.on) { background: var(--petal-light); }
+.hl-icon { gap: 1px; }
+.hl-icon svg { width: 20px; height: 20px; }
+.hl-strip { width: 20px; height: 4px; border: 0; border-radius: 0; }
+.letter-icon { font: 700 19px/1 var(--sans); padding: 0 1px 1px; text-decoration-color: var(--c); text-underline-offset: 3px; }
+.letter-underline { text-decoration: underline 3px var(--c); }
+.letter-wavy { text-decoration: underline wavy 2px var(--c); }
+.letter-strike { font-size: 16px; text-decoration: line-through 2px var(--c); }
+
+.tool-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 236px; padding: 12px 14px 14px; background: #fff; border: 1.5px solid var(--ink); border-radius: var(--r); box-shadow: 0 14px 30px -16px rgba(20, 52, 42, 0.5); }
+.color-pop-h { margin: 14px 0 8px; font: 600 14px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.tool-pop > .color-pop-h:first-child { margin-top: 0; }
+.annotator .swatch { width: 26px; height: 26px; border-radius: 4px; border: 0; }
+.annotator .swatch:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--field-border); }
+.annotator .swatch.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.color-grid { gap: 9px; }
+.color-more { margin-top: 14px; font-size: 14px; }
+.color-more summary { cursor: pointer; }
+.color-custom { margin-top: 8px; }
+.color-custom .secondary { padding: 5px 10px; }
+.width-row { display: flex; gap: 4px; }
+.ribbon .width-row .tool { flex: 1; min-width: 0; height: 36px; padding: 0; justify-content: center; background: var(--petal-pale); }
+.ribbon .width-row .tool.on { background: var(--petal); }
+.width-line { display: block; width: 28px; border-radius: 4px; }
+
+.annotator-bar.is-collapsed .tool { font-size: 14px; padding: 6px 10px; }
+
+/* the page's own bar sits under the tools, quieter */
+.viewer-toolbar { background: #fff; border-bottom: 1px solid var(--field-border); padding: 6px 16px; }
+.viewer-title { font-size: 15px; }
+.docx-page { border: 0; }
+.docx-page, .pdf-page, .slide-frame { box-shadow: 0 10px 30px -22px rgba(20, 52, 42, 0.6); }
+
+/* drawing */
+.stroke-layer[data-active='draw'] { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.marker-stroke { opacity: 0.34; stroke-linecap: butt; mix-blend-mode: multiply; }
+.annotator[data-tool='text'] .annotator-doc [data-anno-scope] { cursor: text; }
+
+/* text typed on the page, and bookmarks */
+.text-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.page-text { position: absolute; display: flex; align-items: flex-start; max-width: 70%; border: 1.5px solid transparent; border-radius: 3px; pointer-events: auto; }
+.page-text:hover, .page-text:focus-within { border-color: var(--c); background: rgba(255, 255, 255, 0.94); }
+.page-text textarea { border: 0; background: none; color: var(--c); font: 600 15px/1.35 var(--sans); padding: 2px 6px; margin: 0; resize: none; overflow: hidden; min-height: 0; box-sizing: content-box; }
+.page-text textarea:focus { outline: 0; }
+.page-text-grip, .page-text-del { flex: none; opacity: 0; }
+.page-text-grip { align-self: stretch; width: 12px; cursor: move; touch-action: none; background: var(--c); }
+.annotator .page-text-del { width: 22px; height: 22px; min-height: 0; padding: 0; background: none; border: 0; color: var(--ink); font-size: 18px; line-height: 1; }
+.page-text:hover .page-text-grip, .page-text:hover .page-text-del, .page-text:focus-within .page-text-grip, .page-text:focus-within .page-text-del { opacity: 1; }
+.bookmark-flag { position: absolute; right: -2px; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: var(--lilac); transform: translateY(-50%); pointer-events: auto; }
+.bookmark-flag:hover:not(:disabled) { background: none; color: var(--lilac-deep); }
+.bookmark-flag svg { width: 28px; height: 28px; fill: currentColor; }
+
+.sticky-pin { width: 24px; height: 24px; border-radius: 3px; border: 0; box-shadow: 0 2px 5px rgba(20, 52, 42, 0.35); }
+.sticky-pin::before { inset: 8px 5px auto; border-color: #fff; height: 3px; }
+.sticky-chip { border-radius: 2px; }
+
+/* menus that open on a selection or a mark */
+.annotator-pop { border: 1.5px solid var(--ink); border-radius: var(--r); box-shadow: 0 14px 30px -16px rgba(20, 52, 42, 0.5); padding: 12px; gap: 10px; width: 270px; }
+.annotator-pop .pop-row { gap: 6px; align-items: center; }
+.annotator-pop .tool { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 14px; }
+.annotator-pop .tool svg { width: 19px; height: 19px; }
+.annotator-pop textarea, .note-text { border: 1.5px solid var(--field-border); border-radius: 4px; padding: 8px 10px; font: 15px/1.45 var(--sans); color: var(--ink); }
+.annotator-pop .secondary { padding: 6px 11px; }
+.help-caption { font-size: 14px; margin: 0; padding-top: 10px; color: var(--ink); font-weight: 600; }
+.annotator-pop .help-row { gap: 6px; }
+
+/* my marks */
+.annotator-panel { min-height: calc(var(--vh) - var(--anno-h, 0px)); max-height: calc(var(--vh) - var(--anno-h, 0px)); top: var(--anno-h, 0px); width: 320px; padding: 16px 18px; border-left: 1px solid var(--field-border); background: #fff; font-size: 15px; }
+.panel-title { font-size: 18px; margin: 0 0 2px; }
+.panel-h { font-size: 15px; text-transform: none; letter-spacing: 0; margin: 20px 0 8px; padding-top: 14px; border-top: 1px solid var(--field-border); color: var(--ink); }
+.annotator-panel li { margin-bottom: 12px; }
+.annotator-panel .mark-row:hover:not(:disabled) { background: none; }
+.annotator-panel .mark-row:hover .mark-quote { text-decoration: underline; text-underline-offset: 3px; }
+.mark-where { font-size: 13px; color: var(--ink-muted); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.mark-quote { font-family: var(--alc-serif); font-weight: 400; line-height: 1.4; }
+.mark-note { font-style: normal; font-weight: 500; }
+.annotator-panel .mark-del { flex: none; border: 0; padding: 4px; color: var(--ink-muted); background: none; line-height: 0; }
+.annotator-panel .mark-del:hover:not(:disabled) { color: var(--ink); background: var(--petal-light); }
+.mark-del svg { width: 18px; height: 18px; }
+.place-item { align-items: center; }
+.annotator-panel .place-go { background: none; border: 0; color: var(--lilac-deep); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.annotator-panel .place-go:hover:not(:disabled) { background: none; }
+.place-item input { flex: 1; min-width: 0; font: inherit; color: var(--ink); border: 0; border-bottom: 1.5px solid var(--field-border); padding: 4px 2px; border-radius: 0; }
+.note-item { position: relative; }
+.annotator-panel .note-item { flex-direction: row; }
+
+/* narrow windows: names drop out, the drawings stay (each still has its name as a tooltip and label) */
+@media (max-width: 900px) { .annotator-panel { width: auto; min-height: 0; max-height: none; border-left: 0; } }
+@media (max-width: 1180px) {
+  .ribbon .tool-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ribbon .tool { min-width: 38px; padding: 5px; position: relative; }
+  .annotator .ribbon .split-main { min-width: 34px; }
+  .ribbon-group { padding: 0 5px; }
+}
+@media (pointer: coarse) {
+  .ribbon .tool { min-width: 44px; justify-content: center; }
+  .annotator .ribbon .split-arrow { min-width: 32px; }
+  .tool-pop { width: min(300px, calc(100vw - 24px)); }
+  .annotator .swatch { width: 44px; height: 44px; padding: 0; background-clip: border-box; }
+  .page-text-grip { width: 24px; }
+  .bookmark-flag { width: 44px; height: 44px; }
+}
+
+/* learner analytics and settings: leaf for what holds, lilac for what is on its way. Nothing here is an alarm. */
+.an-good { background: #1F5A47; }
+.an-mid { background: #A98FD0; }
+.an-due { background: #553B82; }
+.an-none { background: #DAD5E3; }
+.an-chip { border-radius: 4px; padding: 3px 9px; font-size: 14px; }
+.an-chip.an-mid { color: var(--ink); }
+.an-section { border-radius: var(--r); }
+.ws-switch.is-on, .ws-switch.is-on:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+@media (max-width: 1000px) { .global-email { display: none; } .global-bar { gap: 16px; } .global-nav a + a { margin-left: 14px; } }
