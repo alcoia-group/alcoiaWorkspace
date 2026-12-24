@@ -1,3 +1,4 @@
+import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -9,6 +10,7 @@ import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 
 export default function AssignmentsPage() {
   const { session, signOut } = useSession();
+  const fresh = useLive();
   const [state, setState] = useState({ status: 'loading', items: [] });
   const pace = useReadingEstimate(session.sessionToken);
   const [notices, setNotices] = useState([]);
@@ -21,7 +23,7 @@ export default function AssignmentsPage() {
       setNotices(list.filter((n) => !seen.has(n.id)));
     });
     return () => { cancelled = true; };
-  }, [session.sessionToken]);
+  }, [session.sessionToken, fresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +35,7 @@ export default function AssignmentsPage() {
         else setState({ status: 'error', items: [] });
       });
     return () => { cancelled = true; };
-  }, [session.sessionToken, signOut]);
+  }, [session.sessionToken, signOut, fresh]);
 
   const items = [...state.items].sort((a, b) => new Date(a.closesAt) - new Date(b.closesAt));
 
@@ -42,7 +44,7 @@ export default function AssignmentsPage() {
       <h1 className="page-title">Materials</h1>
       {notices.map((n) => (
         <p key={n.id} className="alert" role="status">
-          You were removed from {n.className ?? 'a class'} by your instructor{n.reason ? `. Reason given: ${n.reason}` : ''}. If this is a mistake, ask your instructor to add you again.{' '}
+          You were removed from {n.className ?? 'a class'} by your instructor{n.reason ? `. Reason given: ${n.reason.replace(/[.\s]+$/, '')}` : ''}. If this is a mistake, ask your instructor to add you again.{' '}
           <button type="button" className="link-button" onClick={() => { markNoticeSeen(n.id); setNotices((l) => l.filter((x) => x.id !== n.id)); }}>Dismiss</button>
         </p>
       ))}

@@ -1,3 +1,4 @@
+import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../lib/api.js';
 import { useBetaQuestions } from '../lib/beta.js'; // BETA-FEEDBACK
@@ -33,6 +34,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   const [open, setOpen] = useState(null); // the review being answered
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  const fresh = useLive();
   const betaOn = useBetaQuestions(sessionToken); // BETA-FEEDBACK
   const [betaAsked, setBetaAsked] = useState(false); // BETA-FEEDBACK: once per visit
 
@@ -42,7 +44,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
     if (!assignmentId) apiGet('/api/account/kept', opts).then((r) => !cancelled && setKept(r.items ?? [])).catch(() => {});
     apiGet('/api/account/reviews/due', opts).then((r) => !cancelled && setDue((r.reviews ?? []).filter((x) => !assignmentId || x.assignmentId === assignmentId))).catch(() => {});
     return () => { cancelled = true; };
-  }, [sessionToken, assignmentId]);
+  }, [sessionToken, assignmentId, fresh]);
 
   async function answer(review, choiceId) {
     setBusy(true);

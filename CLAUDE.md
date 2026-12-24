@@ -84,3 +84,11 @@ Same day: right answers are green and wrong ones red, on the help cards (synced 
 
 ## 24 December 2026 (say it first, explanations from people)
 Synced from the extension: after a wrong answer the reader was sure of, the card asks why with three taps (sent in an assigned reading as one word), and an instructor's chosen explanation is the last help on a passage when the server has it switched on. Checked in Chromium with the API mocked at 1440 px.
+
+## 25 December 2026: phones, and pages that come back at once
+- **Phones** (end of `identity.css`): up to 700 px the menu is a labelled bar at the bottom, hidden inside a reading. Marking tools stay off on phones by design (`useEditingTools.js`); help there is the "?" button, or selecting words (below).
+- **`src/lib/live.js`** (same file as the console's): the last answer shows first and the server is asked again behind it. Only the paths in `keep` are held, in `sessionStorage`, for this tab, cleared on sign-in and sign-out; any save drops the copy. A screen that reads a kept path needs `useLive()` in its effect's dependencies. PDF bytes are not held.
+Checked in Chromium at 340, 360, 390 and 1360 px with the API mocked; not on a real phone or in Safari.
+
+## 25 December 2026 (help on selected words, phones)
+`components/PassageHelp.jsx`: on a phone, selecting words in the reading opens a strip along the bottom, "Need help with this passage?", with the same three answers and the same `selfReportAt` as the desktop selection menu. No marking tools. It listens to `selectionchange`, because moving a phone's selection handles sends no touch events, remembers where the selection started, and ignores the selection being cleared while a finger is on the strip. It sits over the "?" button and under the cards. Hidden when reading help or help cards are off. Checked in Chromium's phone mode at 340 and 390 px (selection made by script, the right paragraph is sent, a card opens, no strip on desktop or outside the document); not with real selection handles.

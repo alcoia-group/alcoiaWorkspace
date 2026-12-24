@@ -1,3 +1,5 @@
+import { live } from './live.js';
+
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 export class ApiError extends Error {
@@ -21,11 +23,12 @@ async function request(path, { method = 'GET', body, sessionToken } = {}) {
   if (!res.ok) {
     throw new ApiError(res.status, responseBody?.error, responseBody);
   }
+  if (method !== 'GET') live.changed(path);
   return responseBody;
 }
 
 export function apiGet(path, opts) {
-  return request(path, { ...opts, method: 'GET' });
+  return live.get(path, opts?.sessionToken, () => request(path, { ...opts, method: 'GET' }));
 }
 
 export function apiPut(path, body, opts) {
@@ -49,6 +52,7 @@ export async function apiUpload(path, file, { sessionToken } = {}) {
   if (!res.ok) {
     throw new ApiError(res.status, responseBody?.error);
   }
+  live.changed(path);
   return responseBody;
 }
 
