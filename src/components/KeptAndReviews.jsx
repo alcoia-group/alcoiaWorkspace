@@ -1,3 +1,4 @@
+import Glyph from './Glyph.jsx';
 import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../lib/api.js';
@@ -18,13 +19,21 @@ function origin(r) {
   return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
 }
 
-// Where an idea sits on the ladder: box 1 (check again tomorrow) to box 5 (a month), and how much work it needs.
+// How much work an idea needs. Where it sits on the ladder, box 1 (check again tomorrow) to box 5 (a month), is drawn by Growth below.
 const NEEDS = { worst: 'Needs the most work: something you wrote did not match the reading.', high: 'Needs work: it has not stuck yet.', medium: 'Needs work: you asked for help here.' };
-function ladderLine(r) {
-  const parts = [];
-  if (NEEDS[r.needsWork]) parts.push(NEEDS[r.needsWork]);
-  if (r.box) parts.push(`Box ${r.box} of 5.`);
-  return parts.join(' ');
+// The five steps drawn as a plant growing up. The name and the number are always written beside it.
+const STEPS = ['Seed', 'Sprout', 'Young plant', 'Shrub', 'Tree'];
+export function Growth({ box }) {
+  const name = STEPS[box - 1];
+  if (!name) return null;
+  return (
+    <p className="growth">
+      <span className="growth-row" aria-hidden="true">
+        {STEPS.map((s, i) => <span key={s} className={i + 1 === box ? 'is-now' : i + 1 < box ? 'is-past' : undefined}><Glyph name={`grow${i + 1}`} size={26} /></span>)}
+      </span>
+      <span><strong>{name}</strong>, step {box} of 5</span>
+    </p>
+  );
 }
 
 export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
@@ -68,7 +77,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
     <>
       {due.length > 0 && (
         <section className="ov-card ov-span" aria-labelledby="ov-review">
-          <div className="ov-card-head"><h2 id="ov-review">Ready to check again</h2></div>
+          <div className="ov-card-head"><h2 id="ov-review"><Glyph name="again" size={20} />Ready to check again</h2></div>
           {!open && (
             <>
               <p className="muted small">{due.length === 1 ? 'One idea is' : `${due.length} ideas are`} due for a quick check, the ones that need the most work first. Each takes under a minute.</p>
@@ -78,7 +87,8 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
           {open && !result && (
             <div>
               {(open.reading || open.firstMet) && <p className="muted small">{origin(open)}</p>}
-              {ladderLine(open) && <p className="muted small">{ladderLine(open)}</p>}
+              <Growth box={open.box} />
+              {NEEDS[open.needsWork] && <p className="muted small">{NEEDS[open.needsWork]}</p>}
               <p><strong>{open.question}</strong></p>
               <ul className="ov-list">
                 {open.choices.map((c) => (
@@ -107,7 +117,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
       {kept.length > 0 && (
         <details className="ov-card ov-span ov-kept">
           <summary>
-            <strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you once missed or needed help with,
+            <Glyph name="kept" /><strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you once missed or needed help with,
             then recalled on your own later.
           </summary>
           <ul className="ov-list">

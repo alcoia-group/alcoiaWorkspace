@@ -13,6 +13,9 @@ export const SELF_REPORT_CHOICES = Object.freeze([
   { subtype: 'disengaged', label: 'Lost focus', full: 'Not interested / lost focus' },
 ]);
 
+// Which drawing stands beside each choice (components/Glyph.jsx).
+export const HELP_GLYPH = Object.freeze({ confusion: 'stuck', overload: 'much', disengaged: 'away' });
+
 export function registerSelfReportAt(fn) {
   handler = typeof fn === 'function' ? fn : null;
   notify();

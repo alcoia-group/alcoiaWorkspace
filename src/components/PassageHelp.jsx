@@ -1,5 +1,6 @@
+import Glyph from './Glyph.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { SELF_REPORT_CHOICES, selfReportAt, selfReportAvailable, subscribeSelfReportAvailable } from '../detection/selfReportBridge.js';
+import { HELP_GLYPH, SELF_REPORT_CHOICES, selfReportAt, selfReportAvailable, subscribeSelfReportAvailable } from '../detection/selfReportBridge.js';
 
 // Phones only: selecting words in the reading opens this strip along the bottom, where the phone's own copy menu
 // never sits. It asks for help and nothing else; the marking tools stay off on phones (lib/useEditingTools.js).
@@ -59,7 +60,7 @@ export default function PassageHelp({ rootRef }) {
       {sent === null ? (
         <div className="passage-help-row">
           {SELF_REPORT_CHOICES.map((c) => (
-            <button key={c.subtype} type="button" className="secondary" aria-label={c.full} onClick={() => ask(c.subtype)}>{c.label}</button>
+            <button key={c.subtype} type="button" className="secondary" aria-label={c.full} onClick={() => ask(c.subtype)}><Glyph name={HELP_GLYPH[c.subtype]} size={22} />{c.label}</button>
           ))}
         </div>
       ) : (
