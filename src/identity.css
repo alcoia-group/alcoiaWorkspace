@@ -194,3 +194,11 @@ label.field .muted { font-weight: 400; }
 .passage-help-row .glyph { margin: 0; }
 .annotator-pop .help-row { flex-wrap: nowrap; }
 .annotator-pop .help-row button { padding-inline: 8px; white-space: nowrap; }
+
+/* Reviews: how far an idea has come, seed to tree. Steps still to come are faint. */
+.growth { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0; }
+.growth-row { display: inline-flex; align-items: flex-end; gap: 8px; }
+.growth-row > span { display: inline-flex; padding-bottom: 5px; border-bottom: 2px solid transparent; opacity: 0.3; }
+.growth-row .is-past { opacity: 0.75; }
+.growth-row .is-now { opacity: 1; border-color: currentColor; }
+.growth-row .glyph { margin: 0; }
