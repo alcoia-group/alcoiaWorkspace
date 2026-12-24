@@ -12,7 +12,8 @@ import { DRAW_TOOLS, SHAPES, strokePath, worthKeeping } from '../lib/shapes.js';
 import { historyReducer, startHistory } from '../lib/markHistory.js';
 import { useEditingTools } from '../lib/useEditingTools.js';
 import PassageHelp from './PassageHelp.jsx';
-import { SELF_REPORT_CHOICES, selfReportAt, selfReportAvailable, subscribeSelfReportAvailable } from '../detection/selfReportBridge.js';
+import Glyph from './Glyph.jsx';
+import { HELP_GLYPH, SELF_REPORT_CHOICES, selfReportAt, selfReportAvailable, subscribeSelfReportAvailable } from '../detection/selfReportBridge.js';
 
 // Reading tools around any viewer: highlighter, underlines, strike-through, a pen, a marker, shapes,
 // text boxes, sticky notes, bookmarks and an eraser, with undo and redo. Marks stay on this device. Text marks are drawn with the browser's CSS Custom Highlight
@@ -768,7 +769,7 @@ export default function Annotator({ docKey, title, children }) {
       {!editable && <PassageHelp rootRef={rootRef} />}
 
       {editable && popover?.kind === 'new' && (
-        <div className="annotator-pop annotator-ui" ref={placePop} data-y={popover.y} data-above={popover.above} style={{ left: Math.max(8, Math.min(popover.x, window.innerWidth - 318)), top: popover.y, width: 'min(310px, calc(100vw - 16px))' }} role="menu">
+        <div className="annotator-pop annotator-ui" ref={placePop} data-y={popover.y} data-above={popover.above} style={{ left: Math.max(8, Math.min(popover.x, window.innerWidth - 372)), top: popover.y, width: 'min(364px, calc(100vw - 16px))' }} role="menu">
           <div className="pop-row">
             <Swatches value="" onPick={(c) => applyNew('hl', c, false)} recent={recentColors} label={(n) => `Highlight ${n}`} />
           </div>
@@ -785,7 +786,7 @@ export default function Annotator({ docKey, title, children }) {
               {helpSent ? (
                 <span className="muted" role="status">{helpSent === 'sent' ? 'Thanks. Help is on its way for this passage.' : 'Could not find that passage.'}</span>
               ) : SELF_REPORT_CHOICES.map((c) => (
-                <button key={c.subtype} type="button" className="secondary" title={c.full} aria-label={c.full} onClick={() => askHelp(c.subtype)}>{c.label}</button>
+                <button key={c.subtype} type="button" className="secondary" title={c.full} aria-label={c.full} onClick={() => askHelp(c.subtype)}><Glyph name={HELP_GLYPH[c.subtype]} />{c.label}</button>
               ))}
             </div>
             </>

@@ -1,3 +1,4 @@
+import Glyph from './Glyph.jsx';
 import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../lib/api.js';
@@ -68,7 +69,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
     <>
       {due.length > 0 && (
         <section className="ov-card ov-span" aria-labelledby="ov-review">
-          <div className="ov-card-head"><h2 id="ov-review">Ready to check again</h2></div>
+          <div className="ov-card-head"><h2 id="ov-review"><Glyph name="again" size={20} />Ready to check again</h2></div>
           {!open && (
             <>
               <p className="muted small">{due.length === 1 ? 'One idea is' : `${due.length} ideas are`} due for a quick check, the ones that need the most work first. Each takes under a minute.</p>
@@ -107,7 +108,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
       {kept.length > 0 && (
         <details className="ov-card ov-span ov-kept">
           <summary>
-            <strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you once missed or needed help with,
+            <Glyph name="kept" /><strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you once missed or needed help with,
             then recalled on your own later.
           </summary>
           <ul className="ov-list">

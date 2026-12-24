@@ -187,3 +187,10 @@ label.field .muted { font-weight: 400; }
 .passage-help-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .passage-help-row button { min-height: 46px; padding: 0 4px; font-size: 14px; }
 .passage-help p { margin: 0; min-height: 46px; }
+
+/* Small drawings beside a word (components/Glyph.jsx). */
+.glyph { display: inline-block; vertical-align: -0.2em; margin-right: 0.4em; flex: none; }
+.passage-help-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; }
+.passage-help-row .glyph { margin: 0; }
+.annotator-pop .help-row { flex-wrap: nowrap; }
+.annotator-pop .help-row button { padding-inline: 8px; white-space: nowrap; }
