@@ -1,3 +1,4 @@
+import { useLive } from '../lib/live.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -11,6 +12,7 @@ const PAGE = 20;
 // "show more" step. The server computes everything; this page only narrows and words it.
 export default function SubjectsPage() {
   const { session, signOut } = useSession();
+  const fresh = useLive();
   const [params, setParams] = useSearchParams();
   const [state, setState] = useState({ status: 'loading' });
   const [query, setQuery] = useState('');
@@ -27,7 +29,7 @@ export default function SubjectsPage() {
         else setState({ status: 'error' });
       });
     return () => { cancelled = true; };
-  }, [session.sessionToken, signOut]);
+  }, [session.sessionToken, signOut, fresh]);
 
   const items = state.result?.kind === 'ready' ? state.result.data.subjects ?? [] : [];
   const counts = useMemo(() => countByLevel(items), [items]);

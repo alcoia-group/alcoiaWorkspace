@@ -17,6 +17,11 @@ const P = {
   marks: <><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" /></>,
   fold: <path d="M6 15l6-6 6 6" />,
   unfold: <path d="M6 9l6 6 6-6" />,
+  home: <path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z" />,
+  book: <><path d="M12 6c-2-1.500-4.500-2-8-2v14c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V4c-3.500 0-6 .5-8 2z" /><path d="M12 6v14" /></>,
+  folder: <path d="M3 6h6l2 2.500h10V19H3z" />,
+  chart: <path d="M5 20v-7M12 20V5M19 20v-10" />,
+  sliders: <><path d="M4 7h8M16 7h4M4 17h4M12 17h8" /><circle cx="14" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
   trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>,
 };
 

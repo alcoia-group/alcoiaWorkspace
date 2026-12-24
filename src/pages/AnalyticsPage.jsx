@@ -1,3 +1,4 @@
+import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -387,6 +388,7 @@ function Upgrade() {
 
 export default function AnalyticsPage() {
   const { session, signOut } = useSession();
+  const fresh = useLive();
   const [state, setState] = useState({ status: 'loading' });
 
   useEffect(() => {
@@ -399,7 +401,7 @@ export default function AnalyticsPage() {
         else setState({ status: 'error' });
       });
     return () => { cancelled = true; };
-  }, [session.sessionToken, signOut]);
+  }, [session.sessionToken, signOut, fresh]);
 
   const result = state.result;
   const data = result?.kind === 'ready' ? result.data : null;

@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { apiPost } from '../lib/api.js';
+import { live } from '../lib/live.js';
 import { getSession, setSession as persistSession, clearSession as clearPersistedSession } from '../lib/session.js';
 
 const SessionContext = createContext(null);
@@ -11,6 +12,7 @@ export function SessionProvider({ children }) {
     () => ({
       session,
       signIn(sessionData) {
+        live.clear();
         persistSession(sessionData);
         setSessionState(sessionData);
       },
@@ -18,6 +20,7 @@ export function SessionProvider({ children }) {
         // Revoke on the server too. Best effort: signing out here must work offline.
         if (session?.sessionToken) apiPost('/api/auth/sign-out', {}, { sessionToken: session.sessionToken }).catch(() => {});
         clearPersistedSession();
+        live.clear();
         setSessionState(null);
       },
     }),

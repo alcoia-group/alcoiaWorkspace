@@ -1,3 +1,4 @@
+import { useLive } from './live.js';
 import { useEffect, useState } from 'react';
 import { apiGet } from './api.js';
 import { fetchSettings } from './settings.js';
@@ -8,6 +9,7 @@ import { helpIsOn } from './readingTime.js';
 // and never blocks the page. { ready: false } until both have answered, so a number does not change under the reader.
 export function useReadingEstimate(sessionToken) {
   const [state, setState] = useState({ ready: false, baseline: null, help: true });
+  const fresh = useLive();
   useEffect(() => {
     let cancelled = false;
     const base = apiGet('/api/account/reading-baseline', { sessionToken }).then((b) => (b?.status === 'disabled' ? null : b), () => null);
@@ -16,6 +18,6 @@ export function useReadingEstimate(sessionToken) {
       if (!cancelled) setState({ ready: true, baseline, help: helpIsOn(settings) });
     });
     return () => { cancelled = true; };
-  }, [sessionToken]);
+  }, [sessionToken, fresh]);
   return state;
 }

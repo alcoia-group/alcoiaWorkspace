@@ -84,3 +84,8 @@ Same day: right answers are green and wrong ones red, on the help cards (synced 
 
 ## 24 December 2026 (say it first, explanations from people)
 Synced from the extension: after a wrong answer the reader was sure of, the card asks why with three taps (sent in an assigned reading as one word), and an instructor's chosen explanation is the last help on a passage when the server has it switched on. Checked in Chromium with the API mocked at 1440 px.
+
+## 25 December 2026: phones, and pages that come back at once
+- **Phones** (end of `identity.css`): up to 700 px the menu is a labelled bar at the bottom, hidden inside a reading. Marking tools stay off on phones by design (`useEditingTools.js`); help there is the "?" button.
+- **`src/lib/live.js`** (same file as the console's): the last answer shows first and the server is asked again behind it. Only the paths in `keep` are held, in `sessionStorage`, for this tab, cleared on sign-in and sign-out; any save drops the copy. A screen that reads a kept path needs `useLive()` in its effect's dependencies. PDF bytes are not held.
+Checked in Chromium at 340, 360, 390 and 1360 px with the API mocked; not on a real phone or in Safari.

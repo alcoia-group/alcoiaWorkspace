@@ -1,3 +1,4 @@
+import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -41,6 +42,7 @@ function marksLine({ notes, highlights }) {
 
 export default function HomePage() {
   const { session, signOut } = useSession();
+  const fresh = useLive();
   const account = session.email ?? null;
   const pace = useReadingEstimate(session.sessionToken);
   const [materials, setMaterials] = useState({ status: 'loading', items: [] });
@@ -56,7 +58,7 @@ export default function HomePage() {
         else setMaterials({ status: 'error', items: [] });
       });
     return () => { cancelled = true; };
-  }, [session.sessionToken, signOut]);
+  }, [session.sessionToken, signOut, fresh]);
 
   useEffect(() => {
     let cancelled = false;
