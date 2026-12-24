@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/assignments.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/assignments.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
 /* assignments.js — a signed-in student's own assignments (item S6/E4
  * follow-up)
  *

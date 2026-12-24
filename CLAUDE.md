@@ -83,4 +83,4 @@ Checked: 52 tests, build, Chromium at 1440, 1024, 768 and 390 px with the API mo
 Same day: right answers are green and wrong ones red, on the help cards (synced from the extension) and on the skip and review questions (`.prep-choice`).
 
 ## 24 December 2026 (say it first, explanations from people)
-Synced from the extension: after a wrong answer the card asks what made the reader choose it (one optional line, never sent), and an instructor's chosen explanation is the last help on a passage when the server has it switched on. Checked in Chromium with the API mocked at 1440 px.
+Synced from the extension: after a wrong answer the reader was sure of, the card asks why with three taps (sent in an assigned reading as one word), and an instructor's chosen explanation is the last help on a passage when the server has it switched on. Checked in Chromium with the API mocked at 1440 px.

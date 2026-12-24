@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/sources.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/sources.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
 /* sources.js: explanations written by people, which the instructor added to an ASSIGNED reading.
  *
  *   GET {ASSIGNMENTS_URL}/:assignmentId/sources/for/:unitId?kind=hard|wrong_idea -> 200 { sources: [{ id, type, title, body, url, sourceName, license, checkedOn }] }
@@ -22,9 +22,15 @@ function clean(s) {
   const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const out = {
     id: s.id, type: s.type, title: text(s.title, 160), body: text(s.body, 1500), url: safeSourceUrl(s.url),
-    sourceName: text(s.sourceName, 80), license: text(s.license, 80), checkedOn: /^\d{4}-\d{2}-\d{2}/.test(s.checkedOn || '') ? s.checkedOn.slice(0, 10) : null,
+    sourceName: text(s.sourceName, 80), icon: safeIcon(s.icon), license: text(s.license, 80), checkedOn: /^\d{4}-\d{2}-\d{2}/.test(s.checkedOn || '') ? s.checkedOn.slice(0, 10) : null,
   };
   return out.body || out.url ? out : null;
+}
+
+// The site's small icon, as image data our own server fetched when the instructor added the link: showing it never
+// contacts that site, so it does not learn that anyone is reading.
+export function safeIcon(v) {
+  return typeof v === 'string' && v.length <= 60000 && /^data:image\/(png|gif|jpeg|webp|x-icon);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null;
 }
 
 export function createSourcesManager(opts = {}) {

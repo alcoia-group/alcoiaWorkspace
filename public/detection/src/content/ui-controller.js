@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/ui-controller.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/ui-controller.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
 /* ui-controller.js — everything the reader actually sees
  *
  * Extracted from content.js, which was a single 1982-line IIFE. This owns the
@@ -599,7 +599,7 @@ export function createUIController(deps = {}) {
         <button class="sra-ctrl-btn sra-pin-btn" title="${esc(L('card.keepOpen'))}"><svg class="sra-pin-icon" viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 3h6l-1 5 3 3v1H5v-1l3-3-1-5zM10 12v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="sra-ctrl-btn sra-close-btn" title="${esc(L('card.close'))}">✕</button>
       </div>
-      <div class="sra-popup-body" dir="auto">${badge}${html}</div>
+      <div class="sra-popup-body" dir="auto" data-ai-generated="true">${badge}${html}<div class="sra-q-about">${esc(L('card.byAi'))}</div></div>
       <div class="sra-popup-divider"></div>
       <div class="sra-actions">
         <button class="sra-btn sra-btn-primary  sra-explain-btn">${esc(L('card.explainMore'))}</button>
@@ -615,7 +615,7 @@ export function createUIController(deps = {}) {
       btn.disabled = true; btn.textContent = L('card.thinking');
       const s = await fetchSummary(meta.text || '', 'explain_more');
       const body = root.querySelector('.sra-popup-body');
-      if (body && s) body.innerHTML = badge + `<div>${esc(s)}</div>`;
+      if (body && s) body.innerHTML = badge + `<div>${esc(s)}</div><div class="sra-q-about">${esc(L('card.byAi'))}</div>`;
       btn.textContent = L('card.explainMore'); btn.disabled = false;
       // Give the reader time to read the expanded content.
       resetAutohide(root, fingerprint);

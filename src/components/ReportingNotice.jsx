@@ -25,6 +25,10 @@ export default function ReportingNotice({ className = 'this class', reportingMod
           </p>
         </>
       )}
+      <p>
+        Questions and explanations are written by AI from the reading and can be wrong. The text and what you
+        type go to the AI without your name, email or class. You can see, export or delete your data at any time.
+      </p>
       {completionVisible && (
         <p>
           <strong>Your instructor also sees whether you finished each reading, with your email address and the name you give.</strong>{' '}
