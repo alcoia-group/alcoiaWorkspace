@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/outcomes.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/outcomes.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
 /* outcomes.js — reporting a real reading signal against a specific
  * assignment (item S6/E4 follow-up)
  *
@@ -207,5 +207,20 @@ export function createOutcomesManager(opts = {}) {
     }
   }
 
-  return { submit };
+  /* Why the reader was sure of a wrong answer ('mixed' | 'before' | 'misread'), added to the answer they just gave. */
+  async function submitReason({ questionId, interventionId, reason } = {}) {
+    if (!questionId || !['mixed', 'before', 'misread'].includes(reason)) return { ok: false, error: 'invalid_reason' };
+    const session = await getSession();
+    if (!session?.token || !outcomesUrl || !fetchImpl) return { ok: false, error: 'no_session' };
+    try {
+      const resp = await fetchImpl(`${outcomesUrl}/reason`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+        body: JSON.stringify({ question_id: questionId, ...(interventionId ? { intervention_id: interventionId } : {}), reason }),
+      });
+      return { ok: resp.ok === true };
+    } catch (e) { return { ok: false, error: 'network_error' }; }
+  }
+
+  return { submit, submitReason };
 }

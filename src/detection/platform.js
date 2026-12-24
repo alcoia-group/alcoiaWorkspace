@@ -124,7 +124,6 @@ export function createPlatform({ apiBase, getSession, detectionBase = '/detectio
       }
       try {
         const options = { ...msg.options };
-        if (/\/api\/sessions\/kinematics\/?$/.test(url)) options.keepalive = true; // sent as the page closes
         const resp = await fetch(url, options);
         const data = await resp.json().catch(() => null);
         return { ok: resp.ok, status: resp.status, data };

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/config.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/config.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
 /* config.js — the one place the backend origin is defined.
  *
  * Loaded as a plain classic script (not an ES module) into all three
@@ -142,12 +142,6 @@
     // content script also uses this origin to recognise a reader page.
     READER_ORIGIN: (root.__ALCOIA_PLATFORM__ && root.__ALCOIA_PLATFORM__.readerOrigin) || 'https://workspace.alcoia.app',
     DOCUMENTS_URL: BACKEND_ORIGIN + '/api/documents',
-    // Item DC-1a — src/shared/kinematics.js and host.js's submitKinematics.
-    // Confirmed by reading alcoiaServer's src/http/routes/scroll-sessions.js
-    // directly: POST here with { assignmentId, kinematics, collectionLabel? }
-    // -> { recorded: true }. Not nested under ASSIGNMENTS_URL like outcomes —
-    // this is a flat route with assignmentId as a body field, not a path param.
-    KINEMATICS_URL: BACKEND_ORIGIN + '/api/sessions/kinematics',
     // Intelligence-architecture audit, step 7 (built) / step 10 (this
     // value's own shape — context-scoped Knowledge State). src/shared/
     // retention.js's getDue(). Confirmed by reading alcoiaServer's

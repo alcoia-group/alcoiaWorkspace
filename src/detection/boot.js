@@ -198,16 +198,6 @@ export async function startDetection({ assignmentId = null, observers = null, lo
   onStop(registerSelfReportAt((node, subtype) => hostApi.reportSelfStateAt?.(node, subtype) === true));
   onStop(() => setSelfReportEnabled(true));
 
-  const kinematicsModule = assignmentId ? await loadModule('src/shared/kinematics.js') : null;
-  const onUnload = () => {
-    try {
-      const durationMs = hostApi.sessionTracker.snapshot().durationMs;
-      const kinematics = orchestrator.kinematicsSummary?.();
-      if (kinematicsModule?.shouldSubmitKinematics({ durationMs, kinematics })) hostApi.submitKinematics({ ...kinematics, duration_ms: durationMs });
-    } catch { /* best effort */ }
-  };
-  window.addEventListener('pagehide', onUnload, { signal });
-
   onStop(() => {
     try { orchestrator.stop(); } catch { /* already stopped */ }
     try { ui.hidePopup(true); } catch { /* nothing open */ }
