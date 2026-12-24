@@ -180,11 +180,10 @@ label.field .muted { font-weight: 400; }
 .legal-links { line-height: 1.9; }
 .legal-links a { white-space: nowrap; margin-right: 0 !important; min-height: 32px !important; }
 
-/* Help on selected words, phones only (PassageHelp.jsx). */
-.passage-help { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000; background: #fff; color: var(--ink); border-top: 1.5px solid var(--field-border); box-shadow: 0 -6px 20px rgba(20, 52, 42, .16); padding: 6px 12px max(12px, env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; }
+/* Help on selected words, phones only (PassageHelp.jsx). One layer above the "?" button (its own shadow root, so it cannot be hidden from here), level with the cards, which come later in the page and so stay on top. */
+.passage-help { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483646; background: #fff; color: var(--ink); border-top: 1.5px solid var(--field-border); box-shadow: 0 -6px 20px rgba(20, 52, 42, .16); padding: 6px 12px max(12px, env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; }
 .passage-help-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px; }
 .passage-help-x { background: none; border: 0; color: inherit; width: 44px; height: 44px; margin-right: -12px; padding: 0; font-size: 15px; }
 .passage-help-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .passage-help-row button { min-height: 46px; padding: 0 4px; font-size: 14px; }
 .passage-help p { margin: 0; min-height: 46px; }
-body:has(.passage-help) .sra-self-report-trigger, body:has(.passage-help) #sra-self-report-trigger { visibility: hidden !important; }
