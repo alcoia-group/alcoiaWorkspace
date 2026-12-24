@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/snooze.js, commit ac8dd730b945) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/snooze.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
 /* snooze.js — an explicit, reader-chosen pause on interruptions
  *
  * Worth having before any inferred tolerance adaptation: it is explicit,

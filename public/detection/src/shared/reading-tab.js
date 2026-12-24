@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/reading-tab.js, commit ac8dd730b945) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/reading-tab.js, commit ee4732fdb8e2) by scripts/sync-detection.mjs. Do not edit here. */
 /* reading-tab.js — finds the page a reader was last looking at, for buttons on
  * extension pages (the settings page opens in its own tab, so "the active tab"
  * is the settings page itself, which has no content script).
