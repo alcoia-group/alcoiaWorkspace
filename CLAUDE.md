@@ -96,3 +96,6 @@ Checked in Chromium at 340, 360, 390 and 1360 px with the API mocked; not on a r
 ## 25 December 2026: icons
 Icons beside a word come from the Vadivam set (MIT, notice in `THIRD-PARTY-ICONS.md`), copied in one by one; nothing depends on a package. Rules: the word is always there, same ink as the text, never in a tinted square, and no plants as decoration. `components/Glyph.jsx`: the three help choices (phone strip and desktop menu), Ready to check again, Kept. The reading tools keep their own drawings (`ToolIcon.jsx`).
 The one exception is the review ladder (`Growth` in `KeptAndReviews.jsx`): the five boxes are drawn seed, sprout, young plant, shrub, tree, with the name and "step 2 of 5" written beside them. Steps still to come are faint.
+
+## 24 December 2026: the beta label
+It reads "beta /β/", like a dictionary entry, in the ordinary interface typeface. The word always stays; the symbol is hidden from screen readers. The console and the workspace are the only places it is used.
