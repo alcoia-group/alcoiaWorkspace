@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/overlay-utils.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/overlay-utils.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
 /* overlay-utils.js
    Responsibilities:
    - Place floating popup elements near target rect or client coords

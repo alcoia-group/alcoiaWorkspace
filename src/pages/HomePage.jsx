@@ -11,6 +11,7 @@ import { loadMarks } from '../lib/annotations.js';
 import { getIdentityRecord, listLocalFiles } from '../lib/localFiles.js';
 import { summarise } from '../lib/documentIdentity.js';
 import KeptAndReviews from '../components/KeptAndReviews.jsx';
+import { PlantSummary, usePlantSummaries } from '../components/Plants.jsx';
 
 // Overview: where to pick up. Built only from what the workspace already has: the open materials the server lists,
 // and what this browser keeps (where you were, your marks, your own files). Nothing new is sent or stored.
@@ -78,6 +79,7 @@ export default function HomePage() {
     return () => { cancelled = true; };
   }, [account]);
 
+  const plants = usePlantSummaries(session.sessionToken, fresh);
   const now = Date.now();
   const open = [...materials.items].sort((a, b) => new Date(a.closesAt) - new Date(b.closesAt));
   const enriched = open.map((a) => {
@@ -140,6 +142,7 @@ export default function HomePage() {
                         {a.documents[0] ? formatLabel(a.documents[0].format) : 'No file yet'}
                         {a.minutesLeft != null && (a.minutesLeft < 1 ? ' · nearly done' : ` · about ${formatMinutes(a.minutesLeft)}${a.place ? ' left' : ''}`)}
                       </div>
+                      <PlantSummary summary={plants[a.assignmentId]} />
                       {a.place && (
                         <div className="ov-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.progress} aria-label="How far you got">
                           <span style={{ width: `${a.progress}%` }} />

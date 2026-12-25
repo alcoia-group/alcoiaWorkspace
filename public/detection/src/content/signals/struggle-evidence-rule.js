@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
 /* struggle-evidence-rule.js: one slow paragraph is not enough to call struggle.
  *
  * Reading slowly through one paragraph has plenty of innocent causes: it was dense but fine, the reader
@@ -16,7 +16,8 @@
  *
  * Everything else passes through untouched: a self-report, and a confirmed re-read on its own
  * (the regression detector has its own confirmation). A held signal that is never corroborated is simply
- * dropped. Nothing is stored beyond the one held signal, and nothing leaves the page.
+ * dropped here; `onHeld` is told about it, so the page can put a quiet mark beside that paragraph
+ * (margin-marks.js) without anything being called a struggle. Nothing is stored beyond the one held signal, and nothing leaves the page.
  *
  * The window and the rule names are provisional and can be tuned here, in one place. Turn the whole rule
  * off with { enabled: false }.
@@ -37,6 +38,7 @@ export function createStruggleEvidenceRule(opts = {}) {
   const now = opts.now || (() => Date.now());
   const windowMs = opts.windowMs ?? STRUGGLE_EVIDENCE.WINDOW_MS;
   const enabled = opts.enabled !== false;
+  const onHeld = opts.onHeld || (() => {});
   let held = null; // { sig, at }
 
   const fresh = () => held && now() - held.at <= windowMs;
@@ -54,7 +56,8 @@ export function createStruggleEvidenceRule(opts = {}) {
       if (fresh() && sig.el !== held.sig.el) {
         out.push({ ...sig, corroboratedBy: STRUGGLE_EVIDENCE.TWO_SLOW_IN_A_ROW });
       }
-      held = { sig, at: now() };
+      const passed = out.length > 0 && out[out.length - 1].el === sig.el;
+      held = { sig, at: now(), passed };
     }
     for (const sig of list) {
       if (isSlow(sig)) continue;
@@ -71,6 +74,7 @@ export function createStruggleEvidenceRule(opts = {}) {
       }
       out.push(sig);
     }
+    if (held && !held.passed && !held.told) { held.told = true; try { onHeld(held.sig); } catch (e) { /* only a hint */ } }
     return out;
   }
 

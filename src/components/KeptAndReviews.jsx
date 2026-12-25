@@ -1,4 +1,5 @@
 import Glyph from './Glyph.jsx';
+import { STAGE_NAMES, growthLine } from '../lib/plants.js';
 import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../lib/api.js';
@@ -19,11 +20,13 @@ function origin(r) {
   return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
 }
 
-// How much work an idea needs. Where it sits on the ladder, box 1 (check again tomorrow) to box 5 (a month), is drawn by Growth below.
+// How much work an idea needs, in words. How far it has come is the plant (Growth below).
 const NEEDS = { worst: 'Needs the most work: something you wrote did not match the reading.', high: 'Needs work: it has not stuck yet.', medium: 'Needs work: you asked for help here.' };
-// The five steps drawn as a plant growing up. The name and the number are always written beside it.
-const STEPS = ['Seed', 'Sprout', 'Young plant', 'Shrub', 'Tree'];
-export function Growth({ box }) {
+// The plant this paragraph has reached, with the ones still to come drawn faint. Its name is written beside it; there is no
+// number, because a plant is not a score. `stage` comes from the server; `box` is what an older server sends.
+const STEPS = STAGE_NAMES.slice(1);
+export function Growth({ stage }) {
+  const box = stage;
   const name = STEPS[box - 1];
   if (!name) return null;
   return (
@@ -31,7 +34,7 @@ export function Growth({ box }) {
       <span className="growth-row" aria-hidden="true">
         {STEPS.map((s, i) => <span key={s} className={i + 1 === box ? 'is-now' : i + 1 < box ? 'is-past' : undefined}><Glyph name={`grow${i + 1}`} size={26} /></span>)}
       </span>
-      <span><strong>{name}</strong>, step {box} of 5</span>
+      <strong>{name}</strong>
     </p>
   );
 }
@@ -87,7 +90,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
           {open && !result && (
             <div>
               {(open.reading || open.firstMet) && <p className="muted small">{origin(open)}</p>}
-              <Growth box={open.box} />
+              <Growth stage={open.stage ?? open.box} />
               {NEEDS[open.needsWork] && <p className="muted small">{NEEDS[open.needsWork]}</p>}
               <p><strong>{open.question}</strong></p>
               <ul className="ov-list">
@@ -105,6 +108,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
                   <p><strong>{result.correct ? 'Right.' : 'Not this time.'}</strong> {result.explanation}</p>
                   {result.span && <p className="muted small">From the reading: &ldquo;{result.span}&rdquo;</p>}
                   {result.thenAndNow?.missedAt && <p className="muted">On {dayLong(result.thenAndNow.missedAt)} this was hard for you. Today you got it without help.</p>}
+                  {growthLine(result.growth) && <p className="grew"><Glyph name={`grow${result.growth.stage}`} size={24} />{growthLine(result.growth)}</p>}
                   {/* BETA-FEEDBACK */}
                   {betaOn && !betaAsked && <BetaRemembered sessionToken={sessionToken} />}
                 </>

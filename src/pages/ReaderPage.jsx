@@ -1,4 +1,5 @@
 import KeptAndReviews from '../components/KeptAndReviews.jsx';
+import Plants from '../components/Plants.jsx';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -166,6 +167,7 @@ export default function ReaderPage() {
           </span>
         </div>
         <KeptAndReviews sessionToken={session.sessionToken} assignmentId={assignmentId} />
+        <Plants assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <BeforeYouRead assignmentId={assignmentId} content={doc.content} sessionToken={session.sessionToken} />
         <Annotator docKey={`a:${assignmentId}`} title={assignment.name || assignment.className}>
         <Suspense fallback={<p className="muted pad">Loading.</p>}>
