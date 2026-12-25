@@ -1,3 +1,4 @@
+import { OWN_FILES_ON } from './FilesPage.jsx';
 import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -176,6 +177,8 @@ export default function HomePage() {
         </section>
         <KeptAndReviews sessionToken={session.sessionToken} />
 
+        {/* Own files are closed for the beta: shown only to someone who already has some, or once they open again. */}
+        {(OWN_FILES_ON || recentFiles.length > 0) && (
         <section className="ov-card" aria-labelledby="ov-continue">
           <div className="ov-card-head">
             <h2 id="ov-continue">Your files</h2>
@@ -202,6 +205,7 @@ export default function HomePage() {
           )}
           {/* OWN FILES CLOSED FOR THE BETA: {files !== null && files.length === 0 && <Link className="button secondary" to="/files">Add a file</Link>} */}
         </section>
+        )}
 
         <section className="ov-card" aria-labelledby="ov-notes">
           <div className="ov-card-head">

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit d750d84e7102) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -239,12 +239,12 @@ export async function createHost(deps) {
   // changes: the first question, options as sent.
   const seenQuestionIds = new Set();
   const optionOrders = new Map();
-  // Same id question-card.js gives the record (its "fingerprint"), so the answer can be mapped back.
-  const cardQuestionId = (q) => 'q-' + String(q?.span || q?.q || '').slice(0, 80).trim();
+  // The id the card reports the answer under (question-card.js), so the answer can be mapped back.
+  const cardQuestionId = (q) => cardModule.questionIdOf(q);
   function pickVariant(questions) {
     if (!Array.isArray(questions) || !questions.length) return undefined;
     if (!assignmentId) return questions[0];
-    const seenKey = (q) => q?.id || cardQuestionId(q);
+    const seenKey = (q) => cardQuestionId(q);
     const fresh = questions.filter((q) => !seenQuestionIds.has(seenKey(q)));
     const pool = fresh.length ? fresh : questions;
     const q = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
@@ -1798,7 +1798,7 @@ export async function createHost(deps) {
   // card that cannot be made stays silent, as before.
   function helpUnavailable(decision) {
     if (decision?.selfReported !== true) return;
-    try { ui.showStatusToast(t('help.unavailable', uiLang())); } catch (e) {}
+    try { ui.showStatusToast(t('help.unavailable', uiLang()), 6000); } catch (e) {}
   }
 
   async function handleAsk(decision, state, target, paragraphIndex) {
@@ -2341,7 +2341,7 @@ export async function createHost(deps) {
     if (!decision.allow) return;
     predictionsShown.add(p.unitId);
     const lead = t('pred.before', uiLang());
-    const shown = questionCard.showExplanation('explain', `${lead} ${p.prompt}`, { paragraphKey: `pred:${p.unitId}` });
+    const shown = questionCard.showExplanation('explain', `${lead} ${p.prompt}`, { paragraphKey: `pred:${p.unitId}`, isPrompt: true });
     if (shown) orchestratorRef.interventionPolicy.record(decision);
   }
 

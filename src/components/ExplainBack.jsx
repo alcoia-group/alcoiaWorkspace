@@ -17,6 +17,9 @@ const MARK = { covered: '✓', partly: '~', missing: '○' };
 // server reports `used` on any device, and this device remembers too). What it asks depends on the evidence the server has for this
 // reader (see lib/explainBackWording.js): a plain "what have you understood" when it looks like they
 // understood a lot, the main ideas otherwise.
+const RECHECK_MS = 60000;
+const RECHECKS = 15;
+
 export default function ExplainBack({ assignmentId, sessionToken, personal = false, format = 'docx', slideAtEnd = false }) {
   const [available, setAvailable] = useState(false);
   const [text, setText] = useState('');
@@ -56,12 +59,17 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
 
   useEffect(() => {
     let cancelled = false;
-    fetchExplainBackAvailability(assignmentId, sessionToken, personal).then((r) => {
+    let timer = null;
+    // A reading's questions and ideas are made just after it is uploaded, which takes some minutes. A student who opens
+    // it before then is asked again while they read, so the panel is still there when they reach the end.
+    const ask = (left) => fetchExplainBackAvailability(assignmentId, sessionToken, personal).then((r) => {
       if (cancelled) return;
       setAvailable(r.available);
       if (r.used) setUsed(true);
+      if (!r.available && left > 0) timer = setTimeout(() => ask(left - 1), RECHECK_MS);
     });
-    return () => { cancelled = true; };
+    ask(RECHECKS);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [assignmentId, sessionToken, personal]);
 
   // Once feedback is on screen it stays until the reader closes it, even though `used` is now true.

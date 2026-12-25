@@ -111,3 +111,6 @@ Checked in Chromium at 1200 and 390 px with the API mocked: one hard paragraph l
 
 ## 25 December 2026: detection synced (explanations that start from a known idea)
 An explanation can start from an idea the student showed in another reading, or say it first when they are shaky on it; the card's first line says which. The server decides (alcoiaServer `conceptHints`). Checked in Chromium at 1360 and 390 px with the API mocked; not against a real server or model.
+
+## 26 December 2026: read end to end against a real server
+The app was used as a student (desktop and phone, Chromium) against the real server and Postgres with a stand-in for the AI. Found and fixed: answers on help cards were refused by the server and lost (extension, `questionIdOf`; synced); after joining a class the page told students to install the extension, which they do not need (`InvitePage.jsx`); "Explain it back" asked once whether it was ready, so a student who opened a reading just after upload never got it (it asks again each minute, 15 times); "Your files" on the overview offered adding files while that is closed. **Mocked tests accept any request: after changing what a card sends, run it against a real server.**

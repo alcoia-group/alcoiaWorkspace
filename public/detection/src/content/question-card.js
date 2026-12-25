@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit d750d84e7102) by scripts/sync-detection.mjs. Do not edit here. */
 /* question-card.js — the retrieval question, in front of the reader
  *
  * The primary intervention. Answering is what produces the only ground truth
@@ -133,6 +133,19 @@ function askWhy(root, question, chosen, confidence, esc, lang, onDone) {
 
 /* Wrong answers are not scolded. The reader gets the correct option marked,
  * the sentence it came from, and an offer of a fuller explanation. */
+// The id the answer is reported under: the one the server gave the question. The server's column is a uuid and refuses
+// anything else, so a made-up label here (this used to be the first words of the cited sentence) loses every answer.
+// A question with no id of its own is given one, kept on the object so a second look at it is the same question.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function questionIdOf(question) {
+  if (!question) return null;
+  if (!UUID.test(String(question.id ?? ''))) {
+    const r = () => Math.floor((1 + Math.random()) * 0x10000).toString(16).slice(1);
+    question.id = globalThis.crypto?.randomUUID?.() ?? `${r()}${r()}-${r()}-4${r().slice(1)}-a${r().slice(1)}-${r()}${r()}${r()}`;
+  }
+  return question.id;
+}
+
 export function createQuestionCard(deps = {}) {
   // "What made you pick that one?" is for a wrong answer the reader was sure of, at most twice a page, and not again once
   // they have passed it by twice in a row.
@@ -223,12 +236,8 @@ export function createQuestionCard(deps = {}) {
     // original single-slot behaviour in that case, unchanged.
     const interventionId = typeof context.interventionId === 'string' && context.interventionId ? context.interventionId : null;
 
-    // Item S6/E4 follow-up: reuses this SAME popup-dedup fingerprint as
-    // the outcome-reporting question_id, rather than inventing a second
-    // identity for the same question — there is no question id anywhere
-    // else in this system (questions are generated on the fly, never
-    // persisted server-side). See response-signals.js's own header.
-    responseSignals.present(question, { ...context, questionId: fingerprint });
+    // Reported under the question's own id (questionIdOf), never the popup's fingerprint.
+    responseSignals.present(question, { ...context, questionId: questionIdOf(question) });
 
     // Kept on the card so a pinned question nobody has answered yet can be shown again at the next read of this document
     // (ui-controller.js, pinned-cards.js). Cleared when the question is answered.
@@ -621,6 +630,8 @@ export function createQuestionCard(deps = {}) {
    *
    * Returns true only if the card actually reached the screen — same
    * contract as show(). */
+  // context.isPrompt: the text is a question to think about ("Before you read on"), so no key words are marked in it and
+  // the reader is not told to check that the passage says the same.
   function showExplanation(kind, text, context = {}) {
     if (!text || typeof text !== 'string' || !text.trim()) return false;
 
@@ -654,9 +665,9 @@ export function createQuestionCard(deps = {}) {
       <div class="sra-popup-body">
         ${context.startsFrom?.idea ? `<div class="sra-q-about">${esc(L(context.startsFrom.key, { idea: context.startsFrom.idea }))}</div>` : ''}
         ${context.focusSentence ? `<div class="sra-q-about">${esc(L('card.aboutSentence'))}</div>` : ''}
-        <div class="sra-q-explain sra-explain-text" data-ai-generated="true">${context.focusSentence ? esc(text) : renderHighlightedExplanation(text, esc)}</div>
+        <div class="sra-q-explain sra-explain-text" data-ai-generated="true">${context.focusSentence || context.isPrompt ? esc(text) : renderHighlightedExplanation(text, esc)}</div>
         ${everyday ? `<div class="sra-q-everyday"><div class="sra-q-about">${esc(L('card.everyday'))}</div><div class="sra-q-explain">${esc(everyday)}</div></div>` : ''}
-        <div class="sra-q-about sra-q-check">${esc(L('card.checkText'))}</div>
+        <div class="sra-q-about sra-q-check">${esc(L(context.isPrompt ? 'card.byAi' : 'card.checkText'))}</div>
         ${why.html}
       </div>
       <div class="sra-popup-divider"></div>

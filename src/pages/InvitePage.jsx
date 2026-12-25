@@ -110,9 +110,10 @@ export default function InvitePage() {
         <>
           <p className="alert">You have joined <strong>{state.info.className}</strong>.</p>
           <p>
-            Your materials are on the <Link to="/assignments">materials page</Link>. To get alcoia’s
-            help while you read, install the alcoia browser extension and sign in with the same email
-            address.
+            Open a reading and alcoia helps you as you go. There is nothing to install.
+          </p>
+          <p>
+            <Link className="btn btn-primary" to="/assignments">Go to your materials</Link>
           </p>
         </>
       )}
