@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* struggle-evidence-rule.js: one slow paragraph is not enough to call struggle.
  *
  * Reading slowly through one paragraph has plenty of innocent causes: it was dense but fine, the reader

@@ -108,3 +108,6 @@ Struggles are tied to the paragraph they happened on and end when the reader is 
 - Review cards draw the plant the paragraph has reached (`stage`) and no longer say "step N of 5". A right answer says what grew.
 - Synced from the extension: marks in the margin, quick checks by section, and the plant line under an answered card.
 Checked in Chromium at 1200 and 390 px with the API mocked: one hard paragraph leaves a mark and sends nothing, opening it brings help and counts it, an answer shows the plant line. Not checked on a real phone, with a PDF, or against a deployed server.
+
+## 25 December 2026: detection synced (explanations that start from a known idea)
+An explanation can start from an idea the student showed in another reading, or say it first when they are shaky on it; the card's first line says which. The server decides (alcoiaServer `conceptHints`). Checked in Chromium at 1360 and 390 px with the API mocked; not against a real server or model.

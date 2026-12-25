@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/reading-map.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/reading-map.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* reading-map.js
    A collapsible right-side sidebar showing:
    - Article progress bar

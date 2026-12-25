@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* question-card.js — the retrieval question, in front of the reader
  *
  * The primary intervention. Answering is what produces the only ground truth
@@ -652,6 +652,7 @@ export function createQuestionCard(deps = {}) {
         <button class="sra-ctrl-btn sra-close-btn" title="${esc(L('card.dismiss'))}">✕</button>
       </div>
       <div class="sra-popup-body">
+        ${context.startsFrom?.idea ? `<div class="sra-q-about">${esc(L(context.startsFrom.key, { idea: context.startsFrom.idea }))}</div>` : ''}
         ${context.focusSentence ? `<div class="sra-q-about">${esc(L('card.aboutSentence'))}</div>` : ''}
         <div class="sra-q-explain sra-explain-text" data-ai-generated="true">${context.focusSentence ? esc(text) : renderHighlightedExplanation(text, esc)}</div>
         ${everyday ? `<div class="sra-q-everyday"><div class="sra-q-about">${esc(L('card.everyday'))}</div><div class="sra-q-explain">${esc(everyday)}</div></div>` : ''}

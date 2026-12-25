@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/grading-client.js, commit a4a6ab0d6f40) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/grading-client.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* grading-client.js — free-text answer grading, extracted for reuse (item 43)
  *
  * Pulled out of host.js so quiz.js — a normal extension page, not the
