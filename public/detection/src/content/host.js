@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -1766,6 +1766,18 @@ export async function createHost(deps) {
     } catch (e) { return false; }
   }
 
+  /* The last check before an automatic card goes up: wait for a pause in what the reader is doing (quiet-moment.js), then
+   * make sure the card still makes sense: the assistant and cards still on, no other card opened meanwhile, the paragraph
+   * still near the screen. A card the reader asked for goes up at once. */
+  async function goodMoment(el, decision) {
+    if (decision?.selfReported === true) return true;
+    const openBefore = !!ui.hasVisibleQuestionCard?.(); // the policy already ruled on a card that was open when it decided
+    if (orchestratorRef?.waitForQuiet && !(await orchestratorRef.waitForQuiet())) return false;
+    if (!s().assistantEnabled || s().showInterventions === false) return false;
+    if (!openBefore && ui.hasVisibleQuestionCard?.()) return false;
+    return !generationIsStale(el, Date.now());
+  }
+
   // A reader who asked for help (a self-report) must never be left with nothing when generation fails; an automatic
   // card that cannot be made stays silent, as before.
   function helpUnavailable(decision) {
@@ -1805,6 +1817,7 @@ export async function createHost(deps) {
       const questions = await withDeadline(fetchQuestions(text, opts), []);
       if (!questions.length) { helpUnavailable(decision); return false; }
       if (generationIsStale(el, startedAt)) return false;
+      if (!(await goodMoment(el, decision))) return false;
 
       let anchorRect = null;
       try { if (el) anchorRect = el.getBoundingClientRect(); } catch (e) {}
@@ -1924,6 +1937,7 @@ export async function createHost(deps) {
       const showPerson = async () => {
         const source = await withDeadline(person, null);
         if (!source || generationIsStale(el, startedAt)) return false;
+        if (!(await goodMoment(el, decision))) return false;
         let rect = null;
         try { if (el) rect = el.getBoundingClientRect(); } catch (e) {}
         if (!showSourceCard(source, { anchorRect: rect, why: whyFor(kind === 'repair' ? 'repair' : 'explain') })) return false;
@@ -1943,6 +1957,7 @@ export async function createHost(deps) {
       // Asked "Did this help?" when there is something to learn or something else to offer. "Not really" brings the
       // person's explanation straight away: the reader just said this one did not do it.
       const spare = await Promise.race([person, new Promise((r) => { setTimeout(() => r(null), 400); })]);
+      if (!(await goodMoment(el, decision))) return false;
       const onFeedback = !style && !spare ? null : (helped) => {
         if (style) { noteStyleFeedback(mode, style, helped); try { transferTracker?.noteTap(identity.knowledgeUnitId); } catch (e) {} }
         return !helped && spare ? () => showSourceCard(spare, { anchorRect }) : undefined;
@@ -2072,6 +2087,7 @@ export async function createHost(deps) {
       const questions = await withDeadline(fetchQuestions(text, opts), []);
       if (!questions.length) return;
       if (generationIsStale(null, startedAt)) return;
+      if (!(await goodMoment(null, decision))) return;
 
       const shown = questionCard.show(pickVariant(questions), {
         evidence: decision.evidence,
@@ -2192,6 +2208,7 @@ export async function createHost(deps) {
       // Each try is a different question: one already asked about this paragraph is passed over.
       const questions = fetched.filter((q) => !transferTracker.askedBefore(pick.unitId, q?.q));
       if (!questions.length) return;
+      if (!(await goodMoment(null, decision))) return;
       const chosen = pickVariant(questions);
       const shown = questionCard.show(chosen, {
         evidence: decision.evidence,
@@ -2274,6 +2291,7 @@ export async function createHost(deps) {
       if (qs.length) queue.push({ ...c, question: pickVariant(qs) });
     }
     if (!queue.length) return false;
+    if (!(await goodMoment(null, decision))) return true; // no pause came: dropped, and still due at the next paragraph
     if (probeBlocked()) return true; // a normal card appeared while fetching; it has priority, the check is dropped
     let index = 0;
     let missed = 0;
@@ -2378,7 +2396,7 @@ export async function createHost(deps) {
       if (!questions.length && probe.asked % 2 === 1) questions = await fetchQuestions(text, { kind: 'recall' });
       if (!questions.length) return;
       // Fetching took time: a normal card may have appeared meanwhile. It has priority, so drop the check.
-      if (probeBlocked()) return;
+      if (!(await goodMoment(null, decision)) || probeBlocked()) return;
       const shown = questionCard.show(pickVariant(questions), {
         evidence: decision.evidence,
         paragraphKey: identity.paragraphKey,
@@ -2425,7 +2443,7 @@ export async function createHost(deps) {
     returnCheck.busy = true;
     try {
       const questions = await fetchQuestions(text, { kind: 'recall' });
-      if (!questions.length || probeBlocked()) return;
+      if (!questions.length || !(await goodMoment(null, decision)) || probeBlocked()) return;
       const shown = questionCard.show(pickVariant(questions), {
         evidence: decision.evidence,
         paragraphKey: identity.paragraphKey,

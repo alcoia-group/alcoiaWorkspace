@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/config.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/config.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* config.js — the one place the backend origin is defined.
  *
  * Loaded as a plain classic script (not an ES module) into all three

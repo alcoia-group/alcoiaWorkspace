@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/learner-estimates.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/learner-estimates.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* learner-estimates.js — the learner's own estimates for one assignment (Stage B).
  *
  *   GET {ASSIGNMENTS_URL}/:assignmentId/knowledge-state/estimates -> 200
