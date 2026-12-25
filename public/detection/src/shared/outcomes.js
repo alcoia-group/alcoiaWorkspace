@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/outcomes.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/outcomes.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* outcomes.js — reporting a real reading signal against a specific
  * assignment (item S6/E4 follow-up)
  *
@@ -201,7 +201,10 @@ export function createOutcomesManager(opts = {}) {
       // For a transfer check the server also says how it went: 'carried', 'retry' (one more try) or 'did_not_carry'.
       const transfer = data && ['carried', 'retry', 'did_not_carry'].includes(data.transfer) ? data.transfer : null;
       const thenAndNow = data && data.thenAndNow && typeof data.thenAndNow.missedAt === 'string' ? { missedAt: data.thenAndNow.missedAt } : null;
-      return { ok: true, ...(learnerEstimate ? { learnerEstimate } : {}), ...(thenAndNow ? { thenAndNow } : {}), ...(transfer ? { transfer } : {}) };
+      // The learner's plant for the idea this answer was about (shared/plants.js): which idea, which plant, and before.
+      const g = data && data.growth;
+      const growth = g && Number.isInteger(g.stage) && g.stage >= 1 && g.stage <= 5 ? { idea: typeof g.idea === 'string' ? g.idea.slice(0, 80) : null, from: Number.isInteger(g.from) ? g.from : 0, stage: g.stage } : null;
+      return { ok: true, ...(growth ? { growth } : {}), ...(learnerEstimate ? { learnerEstimate } : {}), ...(thenAndNow ? { thenAndNow } : {}), ...(transfer ? { transfer } : {}) };
     } catch (e) {
       return { ok: false, error: 'network_error' };
     }

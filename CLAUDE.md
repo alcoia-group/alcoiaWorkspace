@@ -95,10 +95,19 @@ Checked in Chromium at 340, 360, 390 and 1360 px with the API mocked; not on a r
 
 ## 25 December 2026: icons
 Icons beside a word come from the Vadivam set (MIT, notice in `THIRD-PARTY-ICONS.md`), copied in one by one; nothing depends on a package. Rules: the word is always there, same ink as the text, never in a tinted square, and no plants as decoration. `components/Glyph.jsx`: the three help choices (phone strip and desktop menu), Ready to check again, Kept. The reading tools keep their own drawings (`ToolIcon.jsx`).
-The one exception is the review ladder (`Growth` in `KeptAndReviews.jsx`): the five boxes are drawn seed, sprout, young plant, shrub, tree, with the name and "step 2 of 5" written beside them. Steps still to come are faint.
+The one exception is the plant an idea has reached (`Growth` in `KeptAndReviews.jsx`, `Plants.jsx`): seed, sprout, young plant, shrub, tree, with the name written beside it and no number.
 
 ## 24 December 2026: the beta label
 It reads "beta /β/", like a dictionary entry, in the ordinary interface typeface. The word always stays; the symbol is hidden from screen readers. The console and the workspace are the only places it is used.
 
 ## 25 December 2026: detection synced
 Struggles are tied to the paragraph they happened on and end when the reader is past them, full screen and paging through a PDF are timed, help goes up before a routine check, and automatic cards wait for a pause in typing, selecting or scrolling (extension CLAUDE.md, same date). Read through in Chromium with the API mocked: the old build filed a hard paragraph under the next one and showed a routine check, the new one files it correctly and helps with it. Not checked with a real reader or a real PDF in a browser.
+
+## 25 December 2026: plants
+- `components/Plants.jsx`, `lib/plants.js`: each idea of a reading has a plant (not planted yet, seed, sprout, young plant, shrub, tree). One line above the reading opens to the list; "Coming up" shows a short count. From `GET /api/assignments/:id/growth` and `GET /api/account/growth`; the server decides and sends no number, so never show one. Hidden when learner memory is off. Private to the learner.
+- Review cards draw the plant the paragraph has reached (`stage`) and no longer say "step N of 5". A right answer says what grew.
+- Synced from the extension: marks in the margin, quick checks by section, and the plant line under an answered card.
+Checked in Chromium at 1200 and 390 px with the API mocked: one hard paragraph leaves a mark and sends nothing, opening it brings help and counts it, an answer shows the plant line. Not checked on a real phone, with a PDF, or against a deployed server.
+
+## 25 December 2026: detection synced (explanations that start from a known idea)
+An explanation can start from an idea the student showed in another reading, or say it first when they are shaky on it; the card's first line says which. The server decides (alcoiaServer `conceptHints`). Checked in Chromium at 1360 and 390 px with the API mocked; not against a real server or model.

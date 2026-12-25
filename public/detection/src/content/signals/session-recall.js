@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/session-recall.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/session-recall.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
 /* session-recall.js — what to ask about at the end
  *
  * Retrieval practice is the one intervention in this product with an actual
