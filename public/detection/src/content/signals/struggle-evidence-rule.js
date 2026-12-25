@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/struggle-evidence-rule.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* struggle-evidence-rule.js: one slow paragraph is not enough to call struggle.
  *
  * Reading slowly through one paragraph has plenty of innocent causes: it was dense but fine, the reader
@@ -8,8 +8,13 @@
  *
  *   rule "slow_then_reread":  a genuine re-read (scroll-regression's confirmed return, not a slow return)
  *   rule "two_slow_in_a_row": another too-slow paragraph (a different one)
+ *   rule "slow_then_scrolled_back": a scroll back up
  *
- * Everything else passes through untouched: a self-report, a backtrack, and a confirmed re-read on its own
+ * A scroll back up on its own never passes. It is 150 px within four seconds, which is a wheel notch or two: people do
+ * it to line text up, look at a figure or find their place. The regression detector already watches for real re-reads
+ * and checks that the reader stayed, so a bare scroll only counts as the second piece of evidence.
+ *
+ * Everything else passes through untouched: a self-report, and a confirmed re-read on its own
  * (the regression detector has its own confirmation). A held signal that is never corroborated is simply
  * dropped. Nothing is stored beyond the one held signal, and nothing leaves the page.
  *
@@ -22,6 +27,7 @@ export const STRUGGLE_EVIDENCE = Object.freeze({
   WINDOW_MS: 120000,
   SLOW_THEN_REREAD: 'slow_then_reread',
   TWO_SLOW_IN_A_ROW: 'two_slow_in_a_row',
+  SLOW_THEN_SCROLLED_BACK: 'slow_then_scrolled_back',
 });
 
 const isSlow = (s) => s && s.type === 'speed_mismatch' && s.subtype === 'too_slow';
@@ -52,6 +58,13 @@ export function createStruggleEvidenceRule(opts = {}) {
     }
     for (const sig of list) {
       if (isSlow(sig)) continue;
+      if (sig.type === 'backtrack') {
+        if (fresh()) {
+          out.push({ ...held.sig, corroboratedBy: STRUGGLE_EVIDENCE.SLOW_THEN_SCROLLED_BACK });
+          held = null;
+        }
+        continue;
+      }
       if (isGenuineReread(sig) && fresh()) {
         out.push({ ...held.sig, corroboratedBy: STRUGGLE_EVIDENCE.SLOW_THEN_REREAD });
         held = null;

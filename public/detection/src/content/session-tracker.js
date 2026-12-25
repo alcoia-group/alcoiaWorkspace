@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/session-tracker.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/session-tracker.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* session-tracker.js
    Tracks cognitive state distribution, comprehension signals, and WPM per page session.
    Persists completed sessions (>30s) to chrome.storage.local for the session report page.

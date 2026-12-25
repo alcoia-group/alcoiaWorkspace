@@ -99,3 +99,6 @@ The one exception is the review ladder (`Growth` in `KeptAndReviews.jsx`): the f
 
 ## 24 December 2026: the beta label
 It reads "beta /β/", like a dictionary entry, in the ordinary interface typeface. The word always stays; the symbol is hidden from screen readers. The console and the workspace are the only places it is used.
+
+## 25 December 2026: detection synced
+Struggles are tied to the paragraph they happened on and end when the reader is past them, full screen and paging through a PDF are timed, help goes up before a routine check, and automatic cards wait for a pause in typing, selecting or scrolling (extension CLAUDE.md, same date). Read through in Chromium with the API mocked: the old build filed a hard paragraph under the next one and showed a routine check, the new one files it correctly and helps with it. Not checked with a real reader or a real PDF in a browser.

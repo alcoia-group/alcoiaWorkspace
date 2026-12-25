@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/paragraph-tracker.js, commit 2a84c400d1d5) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/paragraph-tracker.js, commit f9b5719eeb84) by scripts/sync-detection.mjs. Do not edit here. */
 /* paragraph-tracker.js — which paragraph is being read, from the viewport alone
  *
  * Why this exists: enterParagraph/leaveParagraph used to be called only from
@@ -247,6 +247,8 @@ export function createParagraphTracker(opts = {}) {
     update,
     signal, shiftTime,
     rescan: scan,
+    // Every tracked block in reading order.
+    list: () => paragraphs.slice(),
     reset,
     getActive: () => (active ? { ...active } : null),
     getIndex: (el) => (el && indexOf.has(el) ? indexOf.get(el) : null),
