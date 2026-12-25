@@ -221,3 +221,8 @@ label.field .muted { font-weight: 400; }
 .plants-mini .plants-row { gap: 3px; }
 .grew { display: flex; align-items: center; gap: 8px; }
 .grew .glyph { margin: 0; }
+
+/* A button that deletes something, in Settings. */
+button.btn-danger { background: #A3224A; border-color: #A3224A; color: #fff; }
+button.btn-danger:hover:not(:disabled) { background: #861A3B; }
+.set-confirm input[type='text'] { width: 9em; font: inherit; color: inherit; background: transparent; padding: 6px 10px; border: 1px solid currentColor; border-radius: 8px; }

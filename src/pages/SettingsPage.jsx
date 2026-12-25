@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import YourData from '../components/YourData.jsx';
 import { useSession } from '../context/SessionContext.jsx';
 import { disableLearningMemory, enableLearningMemory, fetchLearningMemory, fetchSettings, saveSettings } from '../lib/settings.js';
 
@@ -75,7 +76,7 @@ function Placeholder({ rows }) {
 // Saves run one at a time and only the newest server answer is applied, so switching two things quickly can
 // never bring an older value back. A failed save puts back only the value it changed.
 export default function SettingsPage() {
-  const { session } = useSession();
+  const { session, signOut } = useSession();
   const token = session.sessionToken;
   const [settings, setSettings] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | error
@@ -218,7 +219,7 @@ export default function SettingsPage() {
         )}
         {confirmOff && memoryOn && (
           <div className="set-confirm">
-            <p>Turning it off stops new learning records. What is already stored stays until you delete it in the console.</p>
+            <p>Turning it off stops new learning records. What is already stored stays until you delete it, under Your data below.</p>
             <div className="set-confirm-actions">
               <button type="button" onClick={() => setMemoryOn(false)} disabled={memoryState === 'busy'}>Turn off</button>
               <button type="button" className="secondary" onClick={() => setConfirmOff(false)}>Keep it on</button>
@@ -240,6 +241,8 @@ export default function SettingsPage() {
           control={<Switch checked={share} label="Send anonymous usage counts" onChange={setShareOn} />}
         />
       </div>
+
+      <YourData token={token} signOut={signOut} onMemoryDeleted={load} />
     </section>
   );
 }
