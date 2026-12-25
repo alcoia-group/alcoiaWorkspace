@@ -11,15 +11,15 @@ const COLORS = [
 ];
 
 const HERE = [
-  ['enabled', 'Reading help', 'Notice when a passage is hard and offer help with it.'],
+  ['enabled', 'Reading help', 'Offers help when a passage is hard.'],
   ['show_interventions', 'Show help cards', 'Questions and explanations that appear while you read.'],
-  ['auto_key_terms', 'Mark key words when explaining', 'When an explanation opens, the key words stay marked in the reading. Point at one and click to remove it.'],
+  ['auto_key_terms', 'Mark key words when explaining', 'Click a marked word to remove the mark.'],
   ['show_self_report', 'Show the “How is it going?” button', 'Lets you say a passage is hard yourself.'],
   ['autohide', 'Hide cards after a while', 'Cards close by themselves if you leave them.'],
   ['dark_mode', 'Dark cards', 'Help cards use a dark background.'],
   ['dyslexia', 'Dyslexia-friendly text', 'A readable font, wider spacing and a tinted background.'],
   // BETA-FEEDBACK: remove with the beta.
-  ['beta_questions', 'Beta questions', 'Alcoia is in beta. Now and then, after a reading or a review, it asks one short question. Answers are stored without your name or account.'],
+  ['beta_questions', 'Beta questions', 'One short question now and then. Answers are stored without your name or account.'],
 ];
 const EXTENSION_ONLY = [
   ['explain_on_highlight', 'Explain what I highlight', 'Select text on a web page to get a short explanation.'],
@@ -202,7 +202,7 @@ export default function SettingsPage() {
 
       <div className="set-card">
         <h2 className="set-card-title">Account-based learning</h2>
-        <p className="set-card-note">alcoia remembers which passages you answered well and which to review, so questions fit you on any device. Only you can see it.</p>
+        <p className="set-card-note">So questions fit what you already know, on any device. Only you can see it.</p>
         {memoryState === 'loading' ? <Placeholder rows={1} /> : (
           <Row
             label="Remember what I have learned"
@@ -219,7 +219,7 @@ export default function SettingsPage() {
         )}
         {confirmOff && memoryOn && (
           <div className="set-confirm">
-            <p>Turning it off stops new learning records. What is already stored stays until you delete it, under Your data below.</p>
+            <p>Nothing new is stored. What is already there stays until you delete it below.</p>
             <div className="set-confirm-actions">
               <button type="button" onClick={() => setMemoryOn(false)} disabled={memoryState === 'busy'}>Turn off</button>
               <button type="button" className="secondary" onClick={() => setConfirmOff(false)}>Keep it on</button>
@@ -232,9 +232,7 @@ export default function SettingsPage() {
       <div className="set-card">
         <h2 className="set-card-title">Anonymous usage counts</h2>
         <p className="set-card-note">
-          A few daily totals that help show whether alcoia works, such as how often a question failed to generate or
-          which way of explaining readers said helped. Each total is a count with a short label: no account, page,
-          text or device identifier. This choice is kept in this browser only.
+          Daily totals, such as how often an explanation helped. No account, page, text or device identifier. Your choice is kept in this browser.
         </p>
         <Row
           label="Send anonymous usage counts"

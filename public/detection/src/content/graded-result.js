@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/graded-result.js, commit d750d84e7102) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/graded-result.js, commit 3afb778e88f6) by scripts/sync-detection.mjs. Do not edit here. */
 /* graded-result.js — the fixed copy shown for a model-graded verdict (item 43)
  *
  * Shared between question-card.js's floating card and quiz.js's own page so
@@ -60,6 +60,6 @@ export function gradedResultMarkup({ verdict, level, question, esc, lang = 'en',
 export function respondedResultMarkup(lang = 'en') {
   return {
     className: 'sra-q-result sra-q-result-responded',
-    innerHTML: `<strong>${escText(t('res.notGraded', lang))}</strong> ${escText(t('res.pointIsArgue', lang))}`,
+    innerHTML: `<strong>${escText(t('res.notGraded', lang))}</strong>`,
   };
 }

@@ -11,10 +11,10 @@ import ExternalIcon from '../components/ExternalIcon.jsx';
 // access (plan and consent) is decided by the server, never here.
 
 const CATEGORIES = [
-  { key: 'well_retained', label: 'Well retained', tone: 'good', blurb: 'Recalled successfully several times; next review is further out.' },
-  { key: 'developing', label: 'Developing', tone: 'mid', blurb: 'Answered correctly and scheduled for review; still building.' },
-  { key: 'due_for_review', label: 'Due for review', tone: 'due', blurb: 'The scheduled review time has arrived.' },
-  { key: 'not_established', label: 'Not yet established', tone: 'none', blurb: 'No correct answer recorded yet, so no review is scheduled.' },
+  { key: 'well_retained', label: 'Well retained', tone: 'good', blurb: 'Recalled several times.' },
+  { key: 'developing', label: 'Developing', tone: 'mid', blurb: 'Answered correctly, not yet recalled later.' },
+  { key: 'due_for_review', label: 'Due for review', tone: 'due', blurb: 'Time for a review.' },
+  { key: 'not_established', label: 'Not yet established', tone: 'none', blurb: 'No correct answer yet.' },
 ];
 
 const pct = (n, d) => (d === 0 ? 0 : Math.round((n / d) * 100));
@@ -82,7 +82,6 @@ function NeedsWork({ items }) {
         <p className="muted">Nothing stands out right now.</p>
       ) : (
         <>
-          <p className="muted">Shown only where there is repeated evidence: several wrong answers on the same passage, or a review that has been waiting a long time.</p>
           <ul className="an-list">
             {items.map((a, i) => (
               <li key={i}>
@@ -172,9 +171,7 @@ function Revisited({ r }) {
           <li><span>Answered correctly since</span><span className="an-count">{plural(r.wentWellSince, 'passage', 'passages')}</span></li>
           <li><span>Still worth another look</span><span className="an-count">{plural(r.stillStruggling, 'passage', 'passages')}</span></li>
         </ul>
-      ) : (
-        <p className="muted">You did not struggle with any of them the first time.</p>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -206,7 +203,7 @@ function StrugglePattern({ s }) {
         ))}
       </ul>
       {s.main ? <p>So far, {STRUGGLE_MAIN[s.main]}</p> : <p className="muted">No single kind stands out yet.</p>}
-      <p className="muted">Only you can see this. It is a count, not a score.</p>
+      <p className="muted">Only you can see this.</p>
     </section>
   );
 }
@@ -236,7 +233,7 @@ function HelpWorked({ h }) {
           </ul>
         </div>
       ))}
-      <p className="muted">This is what you told alcoia and how you answered afterward. It is not a measure of how you learn, and it changes as you use alcoia.</p>
+      <p className="muted">From what you said and how you answered afterward.</p>
     </section>
   );
 }
@@ -258,7 +255,6 @@ function Concepts({ items }) {
           </li>
         ))}
       </ul>
-      <p className="muted">Ideas are matched by the words used in each reading.</p>
     </section>
   );
 }

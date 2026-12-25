@@ -145,11 +145,11 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
           </ul>
           {comingBack.lookAgain > 0 && (
             <p className="muted">
-              {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} {comingBack.lookAgain === 1 ? 'It' : 'They'} will come back as a quick check, and the ones that need the most work come first.
+              {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} You will be asked about {comingBack.lookAgain === 1 ? 'it' : 'them'} again.
             </p>
           )}
           {comingBack.lookAgain === 0 && comingBack.checkLater > 0 && (
-            <p className="muted">Parts of what you wrote will come back as quick checks over the next days, so they stay with you.</p>
+            <p className="muted">You will get a few quick checks on this over the next days.</p>
           )}
           <div className="explain-back-actions">
             <button type="button" onClick={() => setHidden(true)}>Done</button>

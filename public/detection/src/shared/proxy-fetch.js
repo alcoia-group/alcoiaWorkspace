@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/proxy-fetch.js, commit d750d84e7102) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/proxy-fetch.js, commit 3afb778e88f6) by scripts/sync-detection.mjs. Do not edit here. */
 /* proxy-fetch.js — a fetchImpl that routes through background.js instead of
  * calling fetch() directly from content-script (or extension-page) context.
  *

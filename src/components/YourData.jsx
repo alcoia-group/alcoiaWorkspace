@@ -43,7 +43,7 @@ export default function YourData({ token, signOut, onMemoryDeleted }) {
       setNote({
         error: true,
         text: code === 'recent_sign_in_required'
-          ? 'For your safety this needs a fresh sign-in. Sign out and in again (or open the reading from your course again), then delete your account within 15 minutes.'
+          ? 'Sign out and in again (or open the reading from your course again), then try within 15 minutes.'
           : code === 'erasure_blocked'
             ? 'Your account cannot be deleted yet: a paid plan is still active.'
             : 'That did not work, and nothing was changed. Try again.',
@@ -60,7 +60,7 @@ export default function YourData({ token, signOut, onMemoryDeleted }) {
     await apiDelete('/api/account/learning-memory', { sessionToken: token });
     close();
     onMemoryDeleted?.();
-    setNote({ text: 'Deleted what alcoia remembered about your learning.' });
+    setNote({ text: 'Deleted.' });
   });
   const review = () => run('account', async () => {
     setPreview(await apiGet('/api/account/deletion-preview', { sessionToken: token }));
@@ -81,11 +81,11 @@ export default function YourData({ token, signOut, onMemoryDeleted }) {
       <h2 className="set-card-title">Your data</h2>
       <Item label="Download my data" hint="Everything stored about your account, as a file."
         action={<button type="button" className="secondary" onClick={download} disabled={Boolean(busy)}>{busy === 'download' ? 'Preparing' : 'Download'}</button>} />
-      <Item label="Delete what alcoia remembers" hint="Your learning record, your plants and the ideas waiting to be checked. Your account and classes stay."
+      <Item label="Delete what alcoia remembers" hint="Your account and classes stay."
         action={open !== 'memory' && <button type="button" className="secondary" onClick={() => { close(); setNote(null); setOpen('memory'); }} disabled={Boolean(busy)}>Delete</button>}>
         {open === 'memory' && (
           <div className="set-confirm">
-            <p>Delete your learning record? This cannot be undone.</p>
+            <p>Your learning record, plants and reviews. This cannot be undone.</p>
             <div className="set-confirm-actions">
               <button type="button" className="btn-danger" onClick={deleteMemory} disabled={Boolean(busy)}>Delete it</button>
               <button type="button" className="secondary" onClick={close}>Keep it</button>
@@ -93,14 +93,13 @@ export default function YourData({ token, signOut, onMemoryDeleted }) {
           </div>
         )}
       </Item>
-      <Item label="Delete my account" hint="Your account and everything tied to it."
+      <Item label="Delete my account" hint="This cannot be undone."
         action={open !== 'account' && <button type="button" className="secondary" onClick={review} disabled={Boolean(busy)}>Delete</button>}>
         {open === 'account' && preview && (
           <form className="set-confirm" onSubmit={deleteAccount}>
             <p>
               This removes your {preview.deletes?.seats === 1 ? 'place in 1 class' : `place in ${preview.deletes?.seats ?? 0} classes`} and your
-              learning record, and you are signed out everywhere. It cannot be undone. Highlights and notes on this device stay
-              until you clear your browser&apos;s site data.
+              learning record. It cannot be undone. Notes on this device stay until you clear your browser&apos;s site data.
             </p>
             {orgs.length > 0 && <p>You also run {orgs.map((o) => o.name).join(', ')}. It would be deleted with its classes and readings, and its students would lose them.</p>}
             {preview.keeps && <p className="muted">{preview.keeps}</p>}

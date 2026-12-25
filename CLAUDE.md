@@ -117,3 +117,9 @@ The app was used as a student (desktop and phone, Chromium) against the real ser
 
 ## 26 December 2026: "Your data" in Settings
 `components/YourData.jsx`: download everything stored about the account, delete the learning record, delete the account. A class student uses only this app, and before this had to know about the console to do any of it. The server decides what is deleted and what blocks it; deleting an account needs a sign-in from the last 15 minutes. The last step is typing "delete", because a student who came from an LMS has no email address they would know. Checked in Chromium on desktop and phone against a real server and Postgres.
+
+## 26 December 2026 (later): fewer words, and joining goes straight to the materials
+- Joining a class (or opening an invite for a class you are in) lands on `/assignments`; there is no "you have joined" page.
+- Descriptions across the app were cut to what the reader needs. Before adding a line under a heading, ask whether the page works without it. The join notice (`ReportingNotice.jsx`) is a promise to the student: do not shorten it for style.
+- Detection synced: explanation first on "I'm stuck", a box on "Before you read on", help when the AI is down, "Written by AI" as the only label (extension CLAUDE.md, same date).
+Checked in Chromium at 1440 and 390 px with the API mocked.
