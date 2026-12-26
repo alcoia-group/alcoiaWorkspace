@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/reading-line.js, commit 7612ea1b9d9d) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/reading-line.js, commit c9e39833bdae) by scripts/sync-detection.mjs. Do not edit here. */
 /* reading-line.js: where on the screen this reader actually reads
  *
  * paragraph-tracker.js decides which paragraph is being read by asking which one crosses a horizontal "reading line".

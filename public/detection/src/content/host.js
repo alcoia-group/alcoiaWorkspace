@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 7612ea1b9d9d) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit c9e39833bdae) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -153,7 +153,7 @@ export async function createHost(deps) {
       if (!r.growth || r.growth.stage === r.growth.from) return; // the dated line already says it went well
     }
     const line = growthLine(r.growth, t, lang);
-    if (line) ui.addNoteToQuestionCard(line, { icon, drawing: r.growth.stage > 0 ? plantDrawing(r.growth.stage, 64) : null });
+    if (line) ui.addNoteToQuestionCard(line, { icon, drawing: r.growth.stage > 0 ? plantDrawing(r.growth.stage, 64, r.growth.stage) : null });
     if (r.growth) { try { onGrowth?.(r.growth); } catch (e) { /* an extra */ } }
   }
   // The parts this reader leaves without settling them, shown once at the end of the reading (shared/left-open.js).
@@ -1885,6 +1885,7 @@ export async function createHost(deps) {
     if (!s().assistantEnabled || s().showInterventions === false) return false;
     if (!openBefore && ui.hasVisibleQuestionCard?.()) return false;
     if (ui.hasExplanationInUse?.() === true) return false; // they are reading an explanation: nothing lands on top of it
+    if (readerBusy()) return false; // they reached the end, or the page's own questions, while this was being made
     return !generationIsStale(el, Date.now());
   }
 

@@ -25,15 +25,16 @@ export function useIdeas(assignmentId, sessionToken) {
   return ideas;
 }
 
-const Drawing = ({ stage, height }) => <span className="bed-plant" dangerouslySetInnerHTML={{ __html: plantDrawing(stage, height) }} />;
+const Drawing = ({ stage, height, tallest }) => <span className="bed-plant" dangerouslySetInnerHTML={{ __html: plantDrawing(stage, height, tallest) }} />;
 
 // All ideas of a reading on one bed, each at its real height. named: with the idea's and the plant's name under it.
 export function Bed({ ideas, named = false }) {
+  const tallest = Math.max(0, ...ideas.map((i) => i.stage));
   return (
     <ul className={named ? 'bed bed-named' : 'bed'}>
       {ideas.map((i) => (
         <li key={i.id} className={i.needsCheck ? 'needs-check' : undefined} title={named ? undefined : `${i.name}: ${STAGE_NAMES[i.stage]}`}>
-          <Drawing stage={i.stage} height={named ? 84 : 58} />
+          <Drawing stage={i.stage} height={named ? 84 : 58} tallest={tallest} />
           <span className={named ? 'bed-name' : 'visually-hidden'}><strong>{i.name}</strong> <span className="muted">{STAGE_NAMES[i.stage]}{i.needsCheck ? ', needs a check' : ''}</span></span>
         </li>
       ))}
