@@ -46,6 +46,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   const [open, setOpen] = useState(null); // the review being answered
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState(null); // a wrong pick, before the answer is shown: 'ask' | 'again' | 'right'
   const fresh = useLive();
   const betaOn = useBetaQuestions(sessionToken); // BETA-FEEDBACK
   const [betaAsked, setBetaAsked] = useState(false); // BETA-FEEDBACK: once per visit
@@ -63,7 +64,9 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
     try {
       const body = choiceId === null ? { reviewId: review.reviewId, dontKnow: true } : { reviewId: review.reviewId, choiceId };
       const r = await apiPost('/api/account/reviews/answer', body, { sessionToken });
-      setResult({ review, ...r });
+      // One more look before the answer. The first answer is already recorded, so a second pick changes nothing.
+      setRetry(r.correct === false && r.span && !/_{3,}/.test(review.question) && review.choices.length > 2 ? 'ask' : null);
+      setResult({ review, picked: choiceId, ...r });
     } catch {
       setResult({ review, error: true });
     } finally { setBusy(false); }
@@ -71,7 +74,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
 
   function next() {
     setDue((d) => d.filter((x) => x.reviewId !== result.review.reviewId));
-    setOpen(null); setResult(null);
+    setOpen(null); setResult(null); setRetry(null);
     if (betaOn) setBetaAsked(true); // BETA-FEEDBACK: the beta question comes with the first review only
   }
 
@@ -101,11 +104,35 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
               </ul>
             </div>
           )}
-          {open && result && (
+          {open && result && (retry === 'ask' || retry === 'again') && (
+            <div>
+              <p><strong>{open.question}</strong></p>
+              {retry === 'ask' ? (
+                <>
+                  <p>Not this time.</p>
+                  <p className="review-retry">
+                    <button type="button" className="button" onClick={() => setRetry('again')}>Look again</button>
+                    <button type="button" className="button link" onClick={() => setRetry(null)}>Just show me</button>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="muted small">The answer is in this sentence. Pick again:</p>
+                  <blockquote className="review-span">{result.span}</blockquote>
+                  <ul className="ov-list">
+                    {open.choices.filter((c) => c.id !== result.picked).map((c) => (
+                      <li key={c.id}><button type="button" className="button secondary" onClick={() => setRetry(c.id === result.correctChoiceId ? 'right' : null)}>{c.text}</button></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+          {open && result && retry !== 'ask' && retry !== 'again' && (
             <div>
               {result.error ? <p className="alert alert-error">That did not save. Try again in a moment.</p> : (
                 <>
-                  <p><strong>{result.correct ? 'Right.' : 'Not this time.'}</strong> {result.explanation}</p>
+                  <p><strong>{result.correct ? 'Right.' : retry === 'right' ? 'That’s it.' : 'Not this time.'}</strong> {result.explanation}</p>
                   {result.span && <p className="muted small">From the reading: &ldquo;{result.span}&rdquo;</p>}
                   {result.thenAndNow?.missedAt && <p className="muted">On {dayLong(result.thenAndNow.missedAt)} this was hard for you. Today you got it without help.</p>}
                   {growthLine(result.growth) && <p className="grew"><Glyph name={`grow${result.growth.stage}`} size={24} />{growthLine(result.growth)}</p>}

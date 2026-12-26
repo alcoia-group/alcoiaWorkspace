@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/learning-memory.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/learning-memory.js, commit 985c95ac4e60) by scripts/sync-detection.mjs. Do not edit here. */
 /* learning-memory.js -- the Account-based learning setting (client half)
  *
  * The SERVER is the only authority on whether account-based learning is on

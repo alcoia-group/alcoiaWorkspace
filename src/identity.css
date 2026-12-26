@@ -226,3 +226,7 @@ label.field .muted { font-weight: 400; }
 button.btn-danger { background: #A3224A; border-color: #A3224A; color: #fff; }
 button.btn-danger:hover:not(:disabled) { background: #861A3B; }
 .set-confirm input[type='text'] { width: 9em; font: inherit; color: inherit; background: transparent; padding: 6px 10px; border: 1px solid currentColor; border-radius: 8px; }
+
+/* A wrong pick on a review: one more look before the answer. */
+.review-retry { display: flex; align-items: center; gap: 14px; }
+.review-span { margin: 8px 0 14px; padding: 10px 14px; border: 1px solid var(--field-border); border-radius: var(--r); font-family: 'Literata', Georgia, serif; }

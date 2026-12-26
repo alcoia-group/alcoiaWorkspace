@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/plants.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/plants.js, commit 985c95ac4e60) by scripts/sync-detection.mjs. Do not edit here. */
 /* plants.js: the five plants an idea grows through (server: alcoiaServer src/knowledgeState/growth.js decides which one).
  * Drawings from the Vadivam icon set (MIT, notice in docs/NOTICE.md), the same five the workspace uses. They stand beside
  * the plant's name and are never the only sign. */

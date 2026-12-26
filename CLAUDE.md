@@ -126,3 +126,6 @@ Checked in Chromium at 1440 and 390 px with the API mocked.
 
 ## 26 December 2026 (evening): detection synced (memory cues)
 Marked phrases now come from the model that writes the explanation, and "Do you still think so?" can be answered (extension CLAUDE.md, same date). Needs the server of the same date; with an older one nothing is marked.
+
+## 26 December 2026 (night): look again
+A wrong pick, on a reading card (synced from the extension) or on a review (`KeptAndReviews.jsx`), offers "Look again": the reading's sentence and one more pick, before the answer. The first answer is already recorded; the second is never sent. Cards also have "This question is unclear". Reviews now bring a different question each time (server of the same date). Checked in Chromium at 1440 and 390 px with the API mocked.
