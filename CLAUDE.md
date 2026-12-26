@@ -146,3 +146,6 @@ Checked in Chromium against a real local server at 1360 and 390 px, with a stand
 
 ## 26 December 2026: one plant for a whole reading
 `readingStage` (`lib/plants.js`): the furthest stage two out of three ideas have reached, a seed once anything has started. It is drawn large above a reading (it opens to each idea) and at the end, and is a small icon with its name on the overview. Owner: drawings only above and below a reading; cards and the overview use the small icons. Private to the learner, not shown to instructors.
+
+## 26 December 2026: reviews climb
+"Ready to check again" asked only for a pick, so nobody got past the easiest kind. A review now carries `ask` when the idea went well: `own_words` (type a sentence) or `new_case` (`Typed` in `KeptAndReviews.jsx`). "Show me choices" is always there, and an answer the server could not check (`unchecked`) goes to the choices with nothing recorded. Anything shaky is still asked with choices. Detection synced: the ladder follows the idea from paragraph to paragraph, and typed cards have "Show me choices".

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 8f8d2f5857f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* question-card.js — the retrieval question, in front of the reader
  *
  * The primary intervention. Answering is what produces the only ground truth
@@ -342,6 +342,11 @@ export function createQuestionCard(deps = {}) {
           <div class="sra-q-answer-count"><span class="sra-q-answer-count-num">0</span>/${MAX_ANSWER_CHARS}</div>
         </div>`;
 
+    // A way down from a typed question: the same one with its choices. Taking it is not a miss; the answer then counts as a pick.
+    const canShowChoices = (level === 'free_recall' || level === 'scenario') && Array.isArray(question.options)
+      && question.options.length >= 3 && question.options.length <= 4 && question.options.every((o) => typeof o === 'string' && o.trim())
+      && Number.isInteger(question.answerIndex) && question.answerIndex >= 0 && question.answerIndex < question.options.length;
+
     // Item 13a, affordance 3 (active surfacing): additive, alongside the
     // question — never instead of it (see host.js's own handleAsk comment
     // for why). Independent of answering: picking one does not commit,
@@ -371,6 +376,7 @@ export function createQuestionCard(deps = {}) {
         ${carousel && carousel.total > 1 ? `<div class="sra-q-context">${esc(L('card.ofTotal', { n: carousel.index + 1, total: carousel.total }))}</div>` : ''}
         <div class="sra-q-text">${esc(question.q)}</div>
         ${bodyInner}
+        ${canShowChoices ? `<button type="button" class="sra-q-choices">${esc(L('card.showChoices'))}</button>` : ''}
         ${selfReport}
         ${why.html}
         ${onUnclear ? `<button type="button" class="sra-q-unclear">${esc(L('card.unclear'))}</button>` : ''}
@@ -420,6 +426,16 @@ export function createQuestionCard(deps = {}) {
           try { onKnown(record); } catch (e) { /* optional */ }
         }
         ui.closePopup(root, fingerprint);
+      };
+    }
+
+    const choicesBtn = root.querySelector('.sra-q-choices');
+    if (choicesBtn) {
+      choicesBtn.onclick = () => {
+        if (committed) return;
+        const box = root.getBoundingClientRect?.();
+        ui.closePopup(root, fingerprint);
+        show({ ...question, level: 'recognition' }, { ...context, anchorRect: context.anchorRect || box || null });
       };
     }
 
@@ -479,6 +495,7 @@ export function createQuestionCard(deps = {}) {
      * 'low', 'high', or null (skipped) — the reader gave alongside it. */
     function showConfidenceStep(onCommit) {
       if (committed || root.querySelector('.sra-q-confidence')) return;
+      root.querySelector('.sra-q-choices')?.remove();
       const step = document.createElement('div');
       step.className = 'sra-q-confidence';
       step.innerHTML = `
@@ -499,6 +516,7 @@ export function createQuestionCard(deps = {}) {
     function finish() {
       ui.markAnswered?.(root);
       root.querySelector('.sra-q-unclear')?.remove();
+      root.querySelector('.sra-q-choices')?.remove();
       root.querySelector('.sra-q-dontknow')?.remove(); // answered: "I don't know" no longer applies
       const skip = root.querySelector('.sra-q-skip');
       if (skip) {

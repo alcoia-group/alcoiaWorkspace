@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/plant-drawing.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/plant-drawing.js, commit 8f8d2f5857f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* plant-drawing.js: the drawings of the five plants, at their real heights, for the bed of ideas (workspace) above and
  * below a reading. Drawn here by hand, no library and no file to load. The small line icons in plants.js stay for
  * places with no room. Always beside the idea's name and the plant's name: a drawing is never the only sign. */

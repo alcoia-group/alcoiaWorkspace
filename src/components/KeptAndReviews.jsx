@@ -39,6 +39,23 @@ export function Growth({ stage }) {
   );
 }
 
+// Reviews climb: choices first, then the reader's own words, then a new case (the server says which). Typing is never the
+// only way: the choices came with the question.
+const HOW = { own_words: 'You picked the right answer before. This time, say it in your own words.', new_case: 'You know this one. Now try it on something new.' };
+function Typed({ review, busy, unchecked, onAnswer, onChoices }) {
+  const [text, setText] = useState('');
+  if (unchecked) return <p>We could not check that one. Pick the answer instead:</p>;
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) onAnswer(text.trim()); }}>
+      <textarea className="review-answer" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} aria-label={review.question} placeholder="A sentence is enough" />
+      <p className="review-retry">
+        <button type="submit" className="button" disabled={busy || !text.trim()}>{busy ? 'Checking' : 'Check'}</button>
+        <button type="button" className="button link" disabled={busy} onClick={onChoices}>Show me choices</button>
+      </p>
+    </form>
+  );
+}
+
 export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   // With assignmentId (the reader page) only that reading's due checks are shown, and not the Kept list.
   const [kept, setKept] = useState([]);
@@ -47,6 +64,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(null); // a wrong pick, before the answer is shown: 'ask' | 'again' | 'right'
+  const [choices, setChoices] = useState(null); // a typed review shown with its choices: 'asked' | 'unchecked'
   const fresh = useLive();
   const betaOn = useBetaQuestions(sessionToken); // BETA-FEEDBACK
   const [betaAsked, setBetaAsked] = useState(false); // BETA-FEEDBACK: once per visit
@@ -59,14 +77,15 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
     return () => { cancelled = true; };
   }, [sessionToken, assignmentId, fresh]);
 
-  async function answer(review, choiceId) {
+  async function answer(review, choiceId, typed = null) {
     setBusy(true);
     try {
-      const body = choiceId === null ? { reviewId: review.reviewId, dontKnow: true } : { reviewId: review.reviewId, choiceId };
+      const body = typed ? { reviewId: review.reviewId, answer: typed } : choiceId === null ? { reviewId: review.reviewId, dontKnow: true } : { reviewId: review.reviewId, choiceId };
       const r = await apiPost('/api/account/reviews/answer', body, { sessionToken });
+      if (r.unchecked) { setChoices('unchecked'); return; }
       // One more look before the answer. The first answer is already recorded, so a second pick changes nothing.
-      setRetry(r.correct === false && r.span && !/_{3,}/.test(review.question) && review.choices.length > 2 ? 'ask' : null);
-      setResult({ review, picked: choiceId, ...r });
+      setRetry(!typed && r.correct === false && r.span && !/_{3,}/.test(review.question) && review.choices.length > 2 ? 'ask' : null);
+      setResult({ review, picked: choiceId, typed, ...r });
     } catch {
       setResult({ review, error: true });
     } finally { setBusy(false); }
@@ -74,7 +93,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
 
   function next() {
     setDue((d) => d.filter((x) => x.reviewId !== result.review.reviewId));
-    setOpen(null); setResult(null); setRetry(null);
+    setOpen(null); setResult(null); setRetry(null); setChoices(null);
     if (betaOn) setBetaAsked(true); // BETA-FEEDBACK: the beta question comes with the first review only
   }
 
@@ -95,9 +114,11 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
               {(open.reading || open.firstMet) && <p className="muted small">{origin(open)}</p>}
               <Growth stage={open.stage ?? open.box} />
               {NEEDS[open.needsWork] && <p className="muted small">{NEEDS[open.needsWork]}</p>}
+              {HOW[open.ask] && !choices && <p className="muted small">{HOW[open.ask]}</p>}
               <p><strong>{open.question}</strong></p>
+              {HOW[open.ask] && choices !== 'asked' && <Typed key={open.reviewId} review={open} busy={busy} unchecked={choices === 'unchecked'} onAnswer={(t) => answer(open, null, t)} onChoices={() => setChoices('asked')} />}
               <ul className="ov-list">
-                {open.choices.map((c) => (
+                {(!HOW[open.ask] || choices) && open.choices.map((c) => (
                   <li key={c.id}><button type="button" className="button secondary" disabled={busy} onClick={() => answer(open, c.id)}>{c.text}</button></li>
                 ))}
                 <li><button type="button" className="button link" disabled={busy} onClick={() => answer(open, null)}>I don&rsquo;t know</button></li>
@@ -133,6 +154,8 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
               {result.error ? <p className="alert alert-error">That did not save. Try again in a moment.</p> : (
                 <>
                   <p><strong>{result.correct ? 'Right.' : retry === 'right' ? 'That’s it.' : 'Not this time.'}</strong> {result.explanation}</p>
+                  {result.typed && <p className="muted small">You wrote: &ldquo;{result.typed}&rdquo;</p>}
+                  {result.typed && !result.correct && result.answer && <p>The answer: {result.answer}</p>}
                   {result.span && <p className="muted small">From the reading: &ldquo;{result.span}&rdquo;</p>}
                   {result.thenAndNow?.missedAt && <p className="muted">On {dayLong(result.thenAndNow.missedAt)} this was hard for you. Today you got it without help.</p>}
                   {growthLine(result.growth) && <p className="grew"><Glyph name={`grow${result.growth.stage}`} size={24} />{growthLine(result.growth)}</p>}

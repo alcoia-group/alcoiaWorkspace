@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/learner-estimates.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/learner-estimates.js, commit 8f8d2f5857f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* learner-estimates.js — the learner's own estimates for one assignment (Stage B).
  *
  *   GET {ASSIGNMENTS_URL}/:assignmentId/knowledge-state/estimates -> 200
@@ -29,7 +29,7 @@ export function createLearnerEstimatesManager(opts = {}) {
         return { ok: false, error: (data && typeof data.error === 'string' && data.error) || `status_${resp.status}`, estimates: [] };
       }
       const data = await resp.json().catch(() => null);
-      return { ok: true, estimates: data && Array.isArray(data.estimates) ? data.estimates : [], transferPreferred: data?.transferPreferred === true };
+      return { ok: true, estimates: data && Array.isArray(data.estimates) ? data.estimates : [], transferPreferred: data?.transferPreferred === true, ideaLevels: Array.isArray(data?.ideaLevels) ? data.ideaLevels : [] };
     } catch (e) {
       return { ok: false, error: 'network_error', estimates: [] };
     }

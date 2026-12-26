@@ -243,6 +243,7 @@ button.btn-danger:hover:not(:disabled) { background: #861A3B; }
 
 /* A wrong pick on a review: one more look before the answer. */
 .review-retry { display: flex; align-items: center; gap: 14px; }
+.review-answer { display: block; margin-bottom: 14px; width: 100%; max-width: 640px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--field-border); border-radius: var(--r); background: transparent; color: inherit; font: inherit; }
 .review-span { margin: 8px 0 14px; padding: 10px 14px; border: 1px solid var(--field-border); border-radius: var(--r); font-family: 'Literata', Georgia, serif; }
 
 .left-open-do { display: inline-flex; align-items: center; gap: 14px; }
