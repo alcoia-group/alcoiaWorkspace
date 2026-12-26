@@ -81,7 +81,7 @@ export default function ProveSkip({ assignmentId, sessionToken, items, start, co
         type="button"
         className="secondary"
         disabled={offer.tried}
-        title={offer.tried ? 'You tried this part already. Keep reading it.' : 'Answer a few questions about this part. If you get them all right, you go straight to the next part.'}
+        title={offer.tried ? 'You tried this part already. Keep reading it.' : 'Answer a few questions to skip this part.'}
         onClick={() => { locked.current = offer; setResults({}); setPicks({}); setOpen(true); }}
       >
         {offer.tried ? 'Tried this part' : 'Prove it to skip'}
@@ -99,7 +99,7 @@ export default function ProveSkip({ assignmentId, sessionToken, items, start, co
         <button type="button" className="link-button" onClick={() => setOpen(false)}>Close</button>
       </div>
       <span className="muted small">
-        Get every answer right, and be sure of it, and you go to {offer.goesTo}. One try. Nothing here is scored or sent to anyone.
+        Get them all right, and be sure, to go to {offer.goesTo}. One try. Nobody else sees this.
         {offer.proved > 0 && ` ${offer.proved} ${offer.proved === 1 ? 'question' : 'questions'} from the warm-up already counted.`}
       </span>
       {asked.map((item, n) => {

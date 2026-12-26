@@ -17,6 +17,9 @@ const MARK = { covered: '✓', partly: '~', missing: '○' };
 // server reports `used` on any device, and this device remembers too). What it asks depends on the evidence the server has for this
 // reader (see lib/explainBackWording.js): a plain "what have you understood" when it looks like they
 // understood a lot, the main ideas otherwise.
+const RECHECK_MS = 60000;
+const RECHECKS = 15;
+
 export default function ExplainBack({ assignmentId, sessionToken, personal = false, format = 'docx', slideAtEnd = false }) {
   const [available, setAvailable] = useState(false);
   const [text, setText] = useState('');
@@ -56,12 +59,17 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
 
   useEffect(() => {
     let cancelled = false;
-    fetchExplainBackAvailability(assignmentId, sessionToken, personal).then((r) => {
+    let timer = null;
+    // A reading's questions and ideas are made just after it is uploaded, which takes some minutes. A student who opens
+    // it before then is asked again while they read, so the panel is still there when they reach the end.
+    const ask = (left) => fetchExplainBackAvailability(assignmentId, sessionToken, personal).then((r) => {
       if (cancelled) return;
       setAvailable(r.available);
       if (r.used) setUsed(true);
+      if (!r.available && left > 0) timer = setTimeout(() => ask(left - 1), RECHECK_MS);
     });
-    return () => { cancelled = true; };
+    ask(RECHECKS);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [assignmentId, sessionToken, personal]);
 
   // Once feedback is on screen it stays until the reader closes it, even though `used` is now true.
@@ -137,11 +145,11 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
           </ul>
           {comingBack.lookAgain > 0 && (
             <p className="muted">
-              {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} {comingBack.lookAgain === 1 ? 'It' : 'They'} will come back as a quick check, and the ones that need the most work come first.
+              {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} You will be asked about {comingBack.lookAgain === 1 ? 'it' : 'them'} again.
             </p>
           )}
           {comingBack.lookAgain === 0 && comingBack.checkLater > 0 && (
-            <p className="muted">Parts of what you wrote will come back as quick checks over the next days, so they stay with you.</p>
+            <p className="muted">You will get a few quick checks on this over the next days.</p>
           )}
           <div className="explain-back-actions">
             <button type="button" onClick={() => setHidden(true)}>Done</button>

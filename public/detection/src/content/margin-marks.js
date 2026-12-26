@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/margin-marks.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/margin-marks.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* margin-marks.js: the quiet half of help. A small "?" in the margin beside a paragraph that may have been hard, for when
  * alcoia is not sure enough to put a card up, or is sure but a card would come too soon after the last one.
  *

@@ -18,7 +18,6 @@ export default function Plants({ assignmentId, sessionToken }) {
     .then((r) => setIdeas(Array.isArray(r.ideas) ? r.ideas : [])).catch(() => {}), [assignmentId, sessionToken]);
   useEffect(() => { load(); }, [load]);
   if (!ideas.length) return null;
-  const started = ideas.some((i) => i.stage > 0);
   return (
     <details className="ov-card plants" onToggle={(e) => { if (e.currentTarget.open) load(); }}>
       <summary>
@@ -26,9 +25,7 @@ export default function Plants({ assignmentId, sessionToken }) {
         <span>{plantsLine(ideas)}</span>
       </summary>
       <p className="muted">
-        {started ? 'Each idea' : 'Nothing is planted yet. Each idea'} starts as a seed. It grows when you answer on your own, use the
-        idea somewhere new, or still know it weeks later. Help never makes it grow, and it never shrinks: an idea you
-        may have lost says &ldquo;needs a check&rdquo;. Only you see this.
+        An idea grows when you answer about it on your own, and again when you still know it weeks later. Only you see this.
       </p>
       <ul className="plants-list">
         {ideas.map((i) => (

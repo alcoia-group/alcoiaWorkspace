@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/sensitive-sites.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/sensitive-sites.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* sensitive-sites.js: pages where alcoia never runs.
  *
  * Detection and every feature that sends text to the server stay off on banking, payment, webmail,

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/graded-result.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/graded-result.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* graded-result.js — the fixed copy shown for a model-graded verdict (item 43)
  *
  * Shared between question-card.js's floating card and quiz.js's own page so
@@ -32,14 +32,14 @@ export function gradedResultMarkup({ verdict, level, question, esc, lang = 'en',
   if (verdict === 'incorrect') {
     return {
       className: 'sra-q-result sra-q-result-wrong',
-      innerHTML: `<strong>${esc(t('res.notQuite', lang))}</strong>${question.explanation ? ` ${renderHighlightedExplanation(question.explanation, esc)}` : ''}
+      innerHTML: `<strong>${esc(t('res.notQuite', lang))}</strong>${question.explanation ? ` ${renderHighlightedExplanation(question.explanation, esc, question.cues || [])}` : ''}
          ${question.span ? `<div class="sra-q-span">“${esc(question.span)}”</div>` : ''}`,
     };
   }
   // The model ran and could not tell: ground the reader in the text itself instead of leaving them with nothing. No new
   // model call: the question's own cited sentence, and the question's own explanation when it has one.
   if (reason === 'undecided' && question.span) {
-    const why = question.explanation ? ` ${renderHighlightedExplanation(question.explanation, esc)}` : '';
+    const why = question.explanation ? ` ${renderHighlightedExplanation(question.explanation, esc, question.cues || [])}` : '';
     return {
       className: 'sra-q-result sra-q-result-unknown',
       innerHTML: `<strong>${esc(level === 'scenario' ? t('res.cantConfirmEither', lang) : t('res.cantConfirm', lang))}</strong> ${esc(t('res.passageSays', lang))}<div class="sra-q-span">“${esc(question.span)}”</div>${why}`,
@@ -60,6 +60,6 @@ export function gradedResultMarkup({ verdict, level, question, esc, lang = 'en',
 export function respondedResultMarkup(lang = 'en') {
   return {
     className: 'sra-q-result sra-q-result-responded',
-    innerHTML: `<strong>${escText(t('res.notGraded', lang))}</strong> ${escText(t('res.pointIsArgue', lang))}`,
+    innerHTML: `<strong>${escText(t('res.notGraded', lang))}</strong>`,
   };
 }

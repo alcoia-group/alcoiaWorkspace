@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import LegalLinks from '../components/LegalLinks.jsx';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { ApiError } from '../lib/api.js';
 import { previewInvite, acceptInvite } from '../lib/invites.js';
@@ -58,11 +58,11 @@ export default function InvitePage() {
     setJoinError('');
     try {
       await acceptInvite(token, session.sessionToken, displayName);
-      setState((prev) => ({ ...prev, status: 'joined' }));
+      navigate('/assignments', { replace: true });
     } catch (err) {
       const code = err instanceof ApiError ? err.code : null;
       if (code === 'already_a_member') {
-        setState((prev) => ({ ...prev, status: 'joined' }));
+        navigate('/assignments', { replace: true });
       } else if (err instanceof ApiError && err.status === 401) {
         signOut();
         setJoinError('Your sign-in ended. Sign in again to join.');
@@ -103,17 +103,6 @@ export default function InvitePage() {
           )}
           {joinError && <p className="alert alert-error">{joinError}</p>}
           <LegalLinks lead="By joining you agree to the" />
-        </>
-      )}
-
-      {state.status === 'joined' && (
-        <>
-          <p className="alert">You have joined <strong>{state.info.className}</strong>.</p>
-          <p>
-            Your materials are on the <Link to="/assignments">materials page</Link>. To get alcoia’s
-            help while you read, install the alcoia browser extension and sign in with the same email
-            address.
-          </p>
         </>
       )}
     </section>

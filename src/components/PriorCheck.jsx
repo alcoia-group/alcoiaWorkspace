@@ -60,8 +60,7 @@ export default function PriorCheck({ assignmentId, sessionToken }) {
     return (
       <div className="prior-check">
         <p>
-          <strong>Check what you already know.</strong> One or two questions per section. Parts you already know can be
-          skipped, and you will be interrupted less there. Nothing is scored or sent to your instructor.
+          <strong>Check what you already know.</strong> Alcoia will interrupt you less there. Your instructor does not see this.
         </p>
         {anyDone && <Summary strands={strands} />}
         {current && <button type="button" onClick={() => setStarted(true)}>{anyDone ? 'Continue the check' : 'Start the check'}</button>}

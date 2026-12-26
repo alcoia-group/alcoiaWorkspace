@@ -1,3 +1,4 @@
+import { OWN_FILES_ON } from './FilesPage.jsx';
 import { useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -109,7 +110,6 @@ export default function HomePage() {
     <section className="page ov-page">
       <header className="ov-head">
         <h1 className="ov-title">Your overview</h1>
-        <p className="muted">What is due, where you stopped, and the notes you kept.</p>
       </header>
 
       <div className="ov-stats" aria-busy={loading}>
@@ -164,18 +164,17 @@ export default function HomePage() {
           <details className="ov-how">
             <summary>How due dates work</summary>
             <p>
-              Your instructor sets a due date for each reading. Until then you can open it as often as you like, and the
-              questions you answer while reading count toward your class&rsquo;s results. How those results are shown to your
-              instructor was explained when you joined the class.
+              Until the due date you can open a reading as often as you like, and your answers count toward the class results.
             </p>
             <p>
-              After the due date the reading leaves your list and nothing more is added to the class results. Where you
-              stopped and your notes stay in this browser.
+              After it, the reading leaves your list. Your notes stay in this browser.
             </p>
           </details>
         </section>
         <KeptAndReviews sessionToken={session.sessionToken} />
 
+        {/* Own files are closed for the beta: shown only to someone who already has some, or once they open again. */}
+        {(OWN_FILES_ON || recentFiles.length > 0) && (
         <section className="ov-card" aria-labelledby="ov-continue">
           <div className="ov-card-head">
             <h2 id="ov-continue">Your files</h2>
@@ -202,6 +201,7 @@ export default function HomePage() {
           )}
           {/* OWN FILES CLOSED FOR THE BETA: {files !== null && files.length === 0 && <Link className="button secondary" to="/files">Add a file</Link>} */}
         </section>
+        )}
 
         <section className="ov-card" aria-labelledby="ov-notes">
           <div className="ov-card-head">

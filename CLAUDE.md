@@ -111,3 +111,18 @@ Checked in Chromium at 1200 and 390 px with the API mocked: one hard paragraph l
 
 ## 25 December 2026: detection synced (explanations that start from a known idea)
 An explanation can start from an idea the student showed in another reading, or say it first when they are shaky on it; the card's first line says which. The server decides (alcoiaServer `conceptHints`). Checked in Chromium at 1360 and 390 px with the API mocked; not against a real server or model.
+
+## 26 December 2026: read end to end against a real server
+The app was used as a student (desktop and phone, Chromium) against the real server and Postgres with a stand-in for the AI. Found and fixed: answers on help cards were refused by the server and lost (extension, `questionIdOf`; synced); after joining a class the page told students to install the extension, which they do not need (`InvitePage.jsx`); "Explain it back" asked once whether it was ready, so a student who opened a reading just after upload never got it (it asks again each minute, 15 times); "Your files" on the overview offered adding files while that is closed. **Mocked tests accept any request: after changing what a card sends, run it against a real server.**
+
+## 26 December 2026: "Your data" in Settings
+`components/YourData.jsx`: download everything stored about the account, delete the learning record, delete the account. A class student uses only this app, and before this had to know about the console to do any of it. The server decides what is deleted and what blocks it; deleting an account needs a sign-in from the last 15 minutes. The last step is typing "delete", because a student who came from an LMS has no email address they would know. Checked in Chromium on desktop and phone against a real server and Postgres.
+
+## 26 December 2026 (later): fewer words, and joining goes straight to the materials
+- Joining a class (or opening an invite for a class you are in) lands on `/assignments`; there is no "you have joined" page.
+- Descriptions across the app were cut to what the reader needs. Before adding a line under a heading, ask whether the page works without it. The join notice (`ReportingNotice.jsx`) is a promise to the student: do not shorten it for style.
+- Detection synced: explanation first on "I'm stuck", a box on "Before you read on", help when the AI is down, "Written by AI" as the only label (extension CLAUDE.md, same date).
+Checked in Chromium at 1440 and 390 px with the API mocked.
+
+## 26 December 2026 (evening): detection synced (memory cues)
+Marked phrases now come from the model that writes the explanation, and "Do you still think so?" can be answered (extension CLAUDE.md, same date). Needs the server of the same date; with an older one nothing is marked.

@@ -21,7 +21,7 @@ function origin(r) {
 }
 
 // How much work an idea needs, in words. How far it has come is the plant (Growth below).
-const NEEDS = { worst: 'Needs the most work: something you wrote did not match the reading.', high: 'Needs work: it has not stuck yet.', medium: 'Needs work: you asked for help here.' };
+const NEEDS = { worst: 'Something you wrote did not match the reading.', high: 'Not sticking yet.', medium: 'You asked for help here.' };
 // The plant this paragraph has reached, with the ones still to come drawn faint. Its name is written beside it; there is no
 // number, because a plant is not a score. `stage` comes from the server; `box` is what an older server sends.
 const STEPS = STAGE_NAMES.slice(1);
@@ -83,7 +83,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
           <div className="ov-card-head"><h2 id="ov-review"><Glyph name="again" size={20} />Ready to check again</h2></div>
           {!open && (
             <>
-              <p className="muted small">{due.length === 1 ? 'One idea is' : `${due.length} ideas are`} due for a quick check, the ones that need the most work first. Each takes under a minute.</p>
+              <p className="muted small">{due.length === 1 ? 'One idea' : `${due.length} ideas`}, under a minute each.</p>
               <button type="button" className="button secondary" onClick={() => setOpen(due[0])}>Start</button>
             </>
           )}
@@ -121,8 +121,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
       {kept.length > 0 && (
         <details className="ov-card ov-span ov-kept">
           <summary>
-            <Glyph name="kept" /><strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you once missed or needed help with,
-            then recalled on your own later.
+            <Glyph name="kept" /><strong>Kept:</strong> {kept.length === 1 ? 'one idea' : `${kept.length} ideas`} you missed once and got on your own later.
           </summary>
           <ul className="ov-list">
             {kept.slice(0, 8).map((k) => (

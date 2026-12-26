@@ -71,7 +71,7 @@ export default function BeforeYouRead({ assignmentId, content, sessionToken, per
       {personal && items === null && <p className="muted">Looking for warm-up questions.</p>}
       {Array.isArray(items) && items.length > 0 && (
         <div className="prep-questions">
-          <p className="muted">A guess is fine. Nothing here is scored or sent to anyone.</p>
+          <p className="muted">A guess is fine. Nobody else sees this.</p>
           {items.map((item, n) => {
             const r = results[item.id];
             return (

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/site-access.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/site-access.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* site-access.js: which sites alcoia runs on.
  *
  * Install-time permissions cover only the alcoia sites. Everything else is opt-in:

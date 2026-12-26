@@ -33,7 +33,6 @@ export default function SubjectRow({ s, defaultOpen = false }) {
         <details className="an-evidence">
           <summary>What this is based on</summary>
           <ul className="an-list">{s.evidence.map((e, i) => <li key={i}>{evidenceLine(e)}</li>)}</ul>
-          <p className="muted">These are your own recent answers on this idea. A wrong answer can be a misread question or a guess, so one of them alone does not show you misunderstand it.</p>
         </details>
       )}
       <p className="muted">{NEXT_STEP[s.nextStep]}{s.uncertainty === 'high' && s.level !== 'unknown' ? ' This rests on very few answers.' : ''}</p>

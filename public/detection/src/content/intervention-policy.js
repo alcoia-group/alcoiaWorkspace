@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/intervention-policy.js, commit 920133f3ed4e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/intervention-policy.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* intervention-policy.js — decides whether a reading state earns an interruption
  *
  * The engine says what it observed. This says whether to act on it. Splitting
@@ -640,6 +640,12 @@ export function createInterventionPolicy(config = {}) {
         } else if (est.action === 'intervene' && est.kind === 'repair' && policyAction === POLICY_ACTIONS.RETRIEVE) {
           policyAction = POLICY_ACTIONS.REPAIR; // the last independent answer on this unit was wrong, in this or an earlier session
         }
+      }
+
+      // "I'm stuck": a question to someone who just said they do not get it is one more thing they cannot do. They get an
+      // explanation. Only for that self-report; cards alcoia shows on its own, reviews and checks still ask first.
+      if (selfReported && state.substate === 'confusion' && policyAction === POLICY_ACTIONS.RETRIEVE) {
+        policyAction = POLICY_ACTIONS.EXPLAIN;
       }
 
       // Response table, overload row: a reader who is overloaded (too much at once) does not need a question; they need
