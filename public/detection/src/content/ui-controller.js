@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/ui-controller.js, commit 37d5e67f58c6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/ui-controller.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* ui-controller.js — everything the reader actually sees
  *
  * Extracted from content.js, which was a single 1982-line IIFE. This owns the

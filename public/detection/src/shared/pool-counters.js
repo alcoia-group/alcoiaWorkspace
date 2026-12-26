@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/pool-counters.js, commit 37d5e67f58c6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/pool-counters.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* pool-counters.js: anonymous daily counters for product-level questions (how often does generation fail, which card
  * types are turned away). A metric, a dimension from a closed list and a number: no account, no page, no text, and
  * nothing that links a count to a person. Sent through the install-token path, like every other anonymous call.

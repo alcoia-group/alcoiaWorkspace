@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/i18n.js, commit 37d5e67f58c6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/i18n.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* i18n.js — the words on alcoia's own cards, in the language of the page.
  *
  * Generated questions and explanations already come back in the language of the
@@ -52,6 +52,7 @@ const ROWS = {
   'card.prettySure': ['Pretty sure', 'Assez sûr(e)', 'Bastante seguro', 'Ziemlich sicher', 'Bastante certeza', 'Abbastanza sicuro', 'Vrij zeker', '比较确定', 'かなり自信あり', '꽤 확신함', 'متأكد إلى حد كبير', 'Довольно уверен'],
   'pred.before': ['Before you read on:', 'Avant de poursuivre :', 'Antes de seguir leyendo:', 'Bevor du weiterliest:', 'Antes de continuar:', 'Prima di continuare:', 'Voordat je verder leest:', '继续阅读之前：', '先を読む前に：', '계속 읽기 전에:', 'قبل أن تتابع القراءة:', 'Прежде чем читать дальше:'],
   'pred.settled': ["You expected: “{text}”. Do you still think so?", "Vous pensiez : « {text} ». Le pensez-vous toujours ?", "Esperabas: “{text}”. ¿Lo sigues pensando?", "Du hast erwartet: „{text}“. Denkst du das noch?", "Esperava: “{text}”. Ainda pensa assim?", "Ti aspettavi: “{text}”. Lo pensi ancora?", "Je verwachtte: “{text}”. Denk je dat nog steeds?", "你当时的预期：“{text}”。现在还这么想吗？", "あなたの予想：「{text}」。今もそう思いますか？", "예상한 내용: “{text}”. 지금도 그렇게 생각하나요?", "توقعت: «{text}». هل ما زلت ترى ذلك؟", "Вы ожидали: «{text}». Вы всё ещё так думаете?"],
+  'pred.changed': ["Not any more", "Plus maintenant", "Ya no", "Nicht mehr", "Já não", "Non più", "Niet meer", "不再这么想", "もう思わない", "이제는 아니에요", "لم أعد أراه", "Уже нет"],
   'pred.readOn': ["Read on", "Poursuivre", "Seguir leyendo", "Weiterlesen", "Continuar a ler", "Continua a leggere", "Verder lezen", "继续阅读", "読み進める", "계속 읽기", "متابعة القراءة", "Читать дальше"],
   'card.guessing': ['Guessing', 'Je devine', 'Adivinando', 'Geraten', 'Chutando', 'Sto tirando a indovinare', 'Gok', '在猜', '当てずっぽう', '찍었어요', 'أخمّن', 'Наугад'],
   'card.dontKnow': ["I don't know", 'Je ne sais pas', 'No lo sé', 'Weiß ich nicht', 'Não sei', 'Non lo so', 'Weet ik niet', '我不知道', 'わかりません', '모르겠어요', 'لا أعرف', 'Не знаю'],

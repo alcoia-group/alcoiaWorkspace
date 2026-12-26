@@ -123,3 +123,6 @@ The app was used as a student (desktop and phone, Chromium) against the real ser
 - Descriptions across the app were cut to what the reader needs. Before adding a line under a heading, ask whether the page works without it. The join notice (`ReportingNotice.jsx`) is a promise to the student: do not shorten it for style.
 - Detection synced: explanation first on "I'm stuck", a box on "Before you read on", help when the AI is down, "Written by AI" as the only label (extension CLAUDE.md, same date).
 Checked in Chromium at 1440 and 390 px with the API mocked.
+
+## 26 December 2026 (evening): detection synced (memory cues)
+Marked phrases now come from the model that writes the explanation, and "Do you still think so?" can be answered (extension CLAUDE.md, same date). Needs the server of the same date; with an older one nothing is marked.

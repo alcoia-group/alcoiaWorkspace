@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/document-connections.js, commit 37d5e67f58c6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/document-connections.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* document-connections.js — "Connects to <your document>" on any web page.
  *
  * For a signed-in reader with the cross-document intelligence capability (Reader and Student plans, and seats that

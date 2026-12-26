@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/quiet-moment.js, commit 37d5e67f58c6) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/quiet-moment.js, commit a1c5bfd22fe9) by scripts/sync-detection.mjs. Do not edit here. */
 /* quiet-moment.js: is the reader in the middle of doing something?
  *
  * The policy decides WHETHER a card is worth showing. This decides the moment. A card that is ready while someone is
