@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/automatic-intervention-guard.js, commit 985c95ac4e60) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/automatic-intervention-guard.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
 /* automatic-intervention-guard.js — Step 12A: one shared, in-memory lock so
  * the AUTOMATIC (non-reader-initiated) question-generating paths cannot both
  * be inside AI generation/presentation at the same time.

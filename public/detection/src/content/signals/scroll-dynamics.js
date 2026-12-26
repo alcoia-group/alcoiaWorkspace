@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/scroll-dynamics.js, commit 985c95ac4e60) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/scroll-dynamics.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
 /* scroll-dynamics.js — how the scrolling is being done, not where it went
  *
  * Second derivative of scroll position. Reading produces smooth, repetitive
