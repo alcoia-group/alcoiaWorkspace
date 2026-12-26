@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/quiz-offer.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/quiz-offer.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* quiz-offer.js — end-of-reading trigger for the *unprompted* quiz offer
  *
  * Separate from coverage-gate.js on purpose: coverage-gate.js's evaluate()

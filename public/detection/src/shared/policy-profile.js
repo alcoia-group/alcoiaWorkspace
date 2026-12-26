@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/policy-profile.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/policy-profile.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* policy-profile.js: the learner's OWN adaptive profile, kept on their account so it follows them across devices.
  *
  *   GET  {profileUrl}  -> { cards: {type: {n, cooldownFactor, withhold}}, detectors: {key: {n, confidenceFactor}}, sensitivity, styles: {mode: [{style, n, trials, rate}]} }

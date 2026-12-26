@@ -129,3 +129,6 @@ Marked phrases now come from the model that writes the explanation, and "Do you 
 
 ## 26 December 2026 (night): look again
 A wrong pick, on a reading card (synced from the extension) or on a review (`KeptAndReviews.jsx`), offers "Look again": the reading's sentence and one more pick, before the answer. The first answer is already recorded; the second is never sent. Cards also have "This question is unclear". Reviews now bring a different question each time (server of the same date). Checked in Chromium at 1440 and 390 px with the API mocked.
+
+## 26 December 2026 (night, later): no question twice
+Cards never repeat a question, and "Not really" brings another way of explaining (synced from the extension, its CLAUDE.md, same date). The check before reading, prove-it-to-skip and the cards leave out each other's questions (`askedElsewhere` and `onAsked` in `boot.js`, mark 'a' in `proveSkip.js`); a right answer the student was unsure of is no longer asked again.

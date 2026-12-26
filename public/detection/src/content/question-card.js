@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/question-card.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* question-card.js — the retrieval question, in front of the reader
  *
  * The primary intervention. Answering is what produces the only ground truth
@@ -98,6 +98,15 @@ function wireHelped(root, context, L, dismiss) {
     try { next = context.onFeedback(helped); } catch (e) { /* feedback is optional */ }
     // The caller may have something better to offer: this card makes room for it.
     if (typeof next === 'function') { dismiss(); next(); return; }
+    // Still being written: this card stays, and says so, until the next one is there.
+    if (next?.later) {
+      box.textContent = L('card.anotherWay');
+      Promise.resolve().then(() => next.later(dismiss)).catch(() => false).then((shown) => {
+        if (shown === false) box.textContent = L('card.noOtherWay');
+        else dismiss();
+      });
+      return;
+    }
     box.textContent = L('card.thanks');
   };
   root.querySelector('.sra-q-helped-yes').onclick = () => answer(true);

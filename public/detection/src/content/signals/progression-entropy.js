@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/progression-entropy.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/progression-entropy.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* progression-entropy.js — the shape of a session, not a moment
  *
  * How dwell time is distributed across the paragraphs of a session says

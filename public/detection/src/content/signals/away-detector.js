@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/away-detector.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/away-detector.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* away-detector.js — passive "away from the page" detection
  *
  * Away means the reader is not at the page: the tab has been hidden or the

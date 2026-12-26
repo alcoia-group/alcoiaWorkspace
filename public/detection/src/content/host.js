@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -79,6 +79,10 @@ export async function createHost(deps) {
     // this item existed. assignmentId is the whole reading session's
     // context, established once at construction — not per-signal.
     assignmentId = null,
+    // Ids of questions this reader was already asked outside the cards (the workspace's questions before and between
+    // parts), so a card does not ask them again. A function, read each time.
+    askedElsewhere = () => [],
+    onAsked = null, // and the other way: told the id of each question a card shows
     // Picks the paragraph a scheduled quick check asks about (0 <= x < 1). Injectable for tests.
     random = Math.random,
     getSession = null,
@@ -233,22 +237,21 @@ export async function createHost(deps) {
   const SMOOTH_MAX_WPM = 900; // faster than this is skimming, not reading, so it is not recorded as smooth
   // Variety on shared questions (assigned readings). The server keeps the questions for a passage for the whole class
   // (the class cache), so every student would otherwise see the same first question with the options in the same
-  // order. Here each student gets one they have not seen yet this session, chosen at random from the set, with the
+  // order. Here each student gets one of those they have not been asked, chosen at random, with the
   // options shuffled. The answer is still reported by the option's ORIGINAL position (optionOrders), so the class
   // view's "same wrong answer" clustering means the same option for everyone. Outside an assigned reading nothing
   // changes: the first question, options as sent.
-  const seenQuestionIds = new Set();
+  const askedModule = await loadModule('src/shared/asked-questions.js');
+  const askedQuestions = askedModule.createAskedQuestions();
+  const askedListFor = (text) => (assignmentId ? `a:${assignmentId}` : computeIdentity(text).knowledgeUnitId);
+  const askedLists = new WeakMap(); // question -> its list
   const optionOrders = new Map();
   // The id the card reports the answer under (question-card.js), so the answer can be mapped back.
   const cardQuestionId = (q) => cardModule.questionIdOf(q);
   function pickVariant(questions) {
     if (!Array.isArray(questions) || !questions.length) return undefined;
     if (!assignmentId) return questions[0];
-    const seenKey = (q) => cardQuestionId(q);
-    const fresh = questions.filter((q) => !seenQuestionIds.has(seenKey(q)));
-    const pool = fresh.length ? fresh : questions;
-    const q = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
-    if (q) seenQuestionIds.add(seenKey(q));
+    const q = questions[Math.min(questions.length - 1, Math.floor(random() * questions.length))]; // all new: fetchQuestions
     if (!q || !Array.isArray(q.options) || q.options.length < 2 || !Number.isInteger(q.answerIndex)) return q;
     const order = q.options.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i -= 1) {
@@ -259,7 +262,9 @@ export async function createHost(deps) {
     // The question's misunderstanding labels (one per option) move with their options, so the label read for the
     // chosen option is the one for the option the student actually saw.
     const mistakes = Array.isArray(q.mistakes) && q.mistakes.length === q.options.length ? { mistakes: order.map((i) => q.mistakes[i]) } : {};
-    return { ...q, options: order.map((i) => q.options[i]), answerIndex: order.indexOf(q.answerIndex), ...mistakes };
+    const card = { ...q, options: order.map((i) => q.options[i]), answerIndex: order.indexOf(q.answerIndex), ...mistakes };
+    askedLists.set(card, askedLists.get(q));
+    return card;
   }
   const originalOption = (questionId, chosen) => {
     const order = questionId ? optionOrders.get(questionId) : null;
@@ -1057,11 +1062,18 @@ export async function createHost(deps) {
     if (opts.level && supportedQuestionLevels().includes(opts.level)) body.level = opts.level;
     if (assignmentId) body.assignment_id = assignmentId; // class cache, see fetchSummary
     if (opts.bankOnly) body.bank_only = true;
+    // Never the same question twice (shared/asked-questions.js).
+    const list = askedListFor(text);
+    let elsewhere = [];
+    try { elsewhere = askedElsewhere() || []; } catch (e) { /* an extra */ }
+    const seen = new Set([...elsewhere, ...(await askedQuestions.idsFor(list))]);
+    if (seen.size) body.seen = [...seen].slice(-300);
     const resp = await callBackend('apiPost', questionsUrl(), body);
     if (!resp.ok) {
       if (opts.bankOnly) return []; // no stored question for this paragraph: not a failure, the carousel just skips it
       log(`Questions unavailable (${resp.status || resp.error || 'error'})`);
-      if (resp.status !== 429) noteGenerationFailure('questions');
+      // 422 after questions were asked here: there is nothing new to ask about the passage. Not a failure.
+      if (resp.status !== 429 && !(resp.status === 422 && seen.size)) noteGenerationFailure('questions');
       return [];
     }
     const j = resp.data;
@@ -1072,7 +1084,9 @@ export async function createHost(deps) {
       // so nothing downstream records a level that was not delivered.
       diagLog.log('questions', `level_not_honoured requested=${body.level} delivered=${j.deliveredLevel || 'unknown'}`);
     }
-    return Array.isArray(j.questions) ? j.questions : [];
+    const fresh = (Array.isArray(j.questions) ? j.questions : []).filter((q) => q && !seen.has(q.id));
+    for (const q of fresh) askedLists.set(q, list);
+    return fresh;
   }
 
   // ── Free-text answer grading (item 43) ──────────────────────────────────
@@ -1525,6 +1539,18 @@ export async function createHost(deps) {
     // No onKnown: the card already offers Skip and "I don't know"; a third way out made the card harder to read.
     onSnooze: (durationMs, label) => { startSnooze(durationMs, label); },
   });
+  {
+    // Asked once it is on screen, whichever path showed it, so a card that was dropped can still come later.
+    const showCard = questionCard.show;
+    questionCard.show = (question, context = {}) => {
+      const shown = showCard(question, context);
+      if (shown && question && !context.restored) {
+        askedQuestions.mark(askedLists.get(question), question.id);
+        try { onAsked?.(question.id); } catch (e) { /* an extra */ }
+      }
+      return shown;
+    };
+  }
 
   // ── Quiz generation ─────────────────────────────────────────────────────
   // Item 13i: assignmentId, if this page has one, rides along on the quiz
@@ -1625,6 +1651,7 @@ export async function createHost(deps) {
       await new Promise((resolve) => chrome.storage.local.set({
         sra_quiz_pending: { key, questions: questions.slice(0, QUIZ_TARGET_COUNT), createdAt: Date.now() },
       }, resolve));
+      for (const q of questions.slice(0, QUIZ_TARGET_COUNT)) askedQuestions.mark(askedLists.get(q), q.id);
 
       openQuizPage(key);
       return true;
@@ -1943,6 +1970,7 @@ export async function createHost(deps) {
     return handleAsk(decision, state, target, paragraphIndex, { bankOnly: true });
   }
 
+  const MAX_EXPLANATIONS = 3;
   async function makeExplanation(kind, decision, state, target, paragraphIndex, textOverride) {
     const el = textOverride ? null : (target || (currentParagraph?.type === 'dom' ? currentParagraph.data : null));
     const text = textOverride || (el ? (el.innerText || el.textContent || '').trim() : (state.signal?.text || ''));
@@ -1966,7 +1994,10 @@ export async function createHost(deps) {
       const preferStyles = est?.reason === 'said_dont_know' ? ['example_first', 'step_by_step'] : null;
       // Plainer on each later card for the same paragraph: the first card keeps the ordinary everyday-words wording, a
       // second asks for no jargon, a third for the smallest steps. Only the words change, never the facts.
-      const helpsSoFar = [...usedHere].filter((t) => t.startsWith('#')).length;
+      const cardsSoFar = [...usedHere].filter((t) => t.startsWith('#')).length;
+      // After "Not really" every card counts, a connection note too.
+      const waysSoFar = Math.max(cardsSoFar, [...usedHere].filter((t) => !t.startsWith('#')).length);
+      const helpsSoFar = decision?.notHelped ? waysSoFar : cardsSoFar;
       const plainness = mode === 'relate' ? null : helpsSoFar >= 2 ? 'basic' : helpsSoFar === 1 ? 'plain' : null;
       const style = mode === 'relate' ? null : pickExplanationStyle(mode, identity.knowledgeUnitId, identity.paragraphKey, preferStyles);
       // Sometimes one sentence carries the paragraph; then the explanation is about that sentence, which is marked on
@@ -1992,6 +2023,7 @@ export async function createHost(deps) {
         if (!(await goodMoment(el, decision))) return false;
         let rect = null;
         try { if (el) rect = el.getBoundingClientRect(); } catch (e) {}
+        decision.closeThis?.();
         if (!showSourceCard(source, { anchorRect: rect, why: whyFor(kind === 'repair' ? 'repair' : 'explain') })) return false;
         if (el) highlightElement(el, 4000);
         noteHelpUsed(identity.paragraphKey, 'source');
@@ -2008,9 +2040,17 @@ export async function createHost(deps) {
       // person's explanation straight away: the reader just said this one did not do it.
       const spare = await Promise.race([person, new Promise((r) => { setTimeout(() => r(null), 400); })]);
       if (!(await goodMoment(el, decision))) return false;
-      const onFeedback = !style && !spare ? null : (helped) => {
+      // Otherwise alcoia explains it again in another way: a layout this paragraph has not had, in plainer words. At most
+      // MAX_EXPLANATIONS for one paragraph.
+      const another = waysSoFar + 1 < MAX_EXPLANATIONS;
+      const onFeedback = !style && !spare && !another ? null : (helped) => {
         if (style) { noteStyleFeedback(mode, style, helped); try { transferTracker?.noteTap(identity.knowledgeUnitId); } catch (e) {} }
-        return !helped && spare ? () => showSourceCard(spare, { anchorRect }) : undefined;
+        if (helped) return undefined;
+        if (spare) return () => showSourceCard(spare, { anchorRect });
+        return !another ? undefined : { later: async (closeThis) => (await makeExplanation(kind, {
+          ...decision, closeThis, // the next card takes this one's place
+          selfReported: true, notHelped: true, summaryMode: undefined, evidence: [], interventionId: interventionIdModule.generateInterventionId(),
+        }, state, target, paragraphIndex, textOverride)) === true };
       };
 
       let anchorRect = null;
@@ -2021,13 +2061,14 @@ export async function createHost(deps) {
       // interventionId, minted by intervention-policy.js at the moment the
       // explain/repair decision was made, never regenerated here.
       const interventionId = decision.interventionId;
+      decision.closeThis?.();
       const shown = questionCard.showExplanation(kind, generated, {
         evidence: decision.evidence,
         anchorRect,
         paragraphKey: identity.paragraphKey,
         knowledgeUnitId: identity.knowledgeUnitId,
         interventionId,
-        why: relate ? null : whyFor(kind === 'repair' ? 'repair' : 'explain'),
+        why: relate || decision.notHelped ? null : whyFor(kind === 'repair' ? 'repair' : 'explain'),
         ...(focusSentence ? { focusSentence } : {}),
         ...(startsFrom ? { startsFrom } : {}),
         ...(onFeedback ? { onFeedback } : {}),

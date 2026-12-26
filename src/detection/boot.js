@@ -14,6 +14,7 @@ import { createPlatform, installPlatform } from './platform.js';
 const DETECTION_BASE = '/detection';
 let active = null; // one detector per page
 
+import { markSeen, readSeen } from '../lib/proveSkip.js';
 import { documentBlocks } from './documentBlocks.js';
 import { registerSelfReportAt, setSelfReportEnabled } from './selfReportBridge.js';
 
@@ -136,6 +137,10 @@ export async function startDetection({ assignmentId = null, observers = null, lo
   hostApi = await hostModule.createHost({
     loadModule,
     assignmentId,
+    // No question twice, in either direction: the cards leave out what the check before reading and prove-it-to-skip
+    // asked ('h' is a section known without asking), and those leave out what a card asked.
+    askedElsewhere: () => (assignmentId ? Object.entries(readSeen(assignmentId)).filter(([, mark]) => mark !== 'h').map(([id]) => id) : []),
+    onAsked: (id) => { if (assignmentId && !readSeen(assignmentId)[id]) markSeen(assignmentId, id, 'a'); },
     getSession: getSessionFn,
     surface: 'workspace', // BETA-FEEDBACK: beta answers say which product asked
     ui,

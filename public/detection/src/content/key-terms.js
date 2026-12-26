@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/key-terms.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/key-terms.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* key-terms.js — mark the passage's key words while an explanation is shown
  *
  * When an explain or repair card opens for a paragraph, one to three short phrases of that paragraph are marked on the

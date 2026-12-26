@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/keyword-highlight.js, commit 2180258f5d9e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/keyword-highlight.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
 /* keyword-highlight.js: the memory cues of an explanation
  *
  * One to three short phrases that would bring the idea back if they were all the reader remembered ("depends on where

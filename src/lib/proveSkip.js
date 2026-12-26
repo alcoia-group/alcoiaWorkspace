@@ -95,9 +95,9 @@ function pick(items, start, cfg, excluded) {
 }
 
 // The offer for the part in view, or null for no offer. `seen` maps item id -> 'c' (answered right and sure),
-// 'u' (right but not sure: asked again, never counted toward a skip), 'h' (part of a section the prior-knowledge
+// 'u' (right but not sure: never counted toward a skip), 'a' (already asked on a reading card), 'h' (part of a section the prior-knowledge
 // check showed the reader already knows),
-// 'w' (answered wrong) or 'x' (closed by a missed attempt).
+// 'w' (answered wrong) or 'x' (closed by a missed attempt). No question is asked twice: only one with no mark is fresh.
 // Returns { start, end, target, items (all in the stretch), fresh (to ask now), proved (already right),
 //           tried (this part was closed: show it disabled), range, goesTo }.
 export function stretchFrom(items, start, cfg, seen = {}) {
@@ -115,7 +115,8 @@ export function stretchFrom(items, start, cfg, seen = {}) {
   const closed = (id) => seen[id] === 'w' || seen[id] === 'x';
   const tried = closed(raw[0].it.id);
   // A closed part is shown disabled; otherwise the offer is made from the questions still open.
-  const basis = tried ? raw : pick(items, start, cfg, (it) => closed(it.id));
+  const spent = (id) => closed(id) || seen[id] === 'u' || seen[id] === 'a';
+  const basis = tried ? raw : pick(items, start, cfg, (it) => spent(it.id));
   if (basis.length < MIN_QUESTIONS) return null;
   const end = basis[basis.length - 1].ord;
   const target = cfg.targetOf(end);
