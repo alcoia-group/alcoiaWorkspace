@@ -149,3 +149,6 @@ Checked in Chromium against a real local server at 1360 and 390 px, with a stand
 
 ## 26 December 2026: reviews climb
 "Ready to check again" asked only for a pick, so nobody got past the easiest kind. A review now carries `ask` when the idea went well: `own_words` (type a sentence) or `new_case` (`Typed` in `KeptAndReviews.jsx`). "Show me choices" is always there, and an answer the server could not check (`unchecked`) goes to the choices with nothing recorded. Anything shaky is still asked with choices. Detection synced: the ladder follows the idea from paragraph to paragraph, and typed cards have "Show me choices".
+
+## 26 December 2026: typed first
+A typed review shows only the box; "I don't know" brings the choices, and an answer the server could not check still goes to them. Detection synced: typed cards while reading work the same way, and every second quick check is typed (extension CLAUDE.md, same date).

@@ -39,10 +39,10 @@ export function Growth({ stage }) {
   );
 }
 
-// Reviews climb: choices first, then the reader's own words, then a new case (the server says which). Typing is never the
-// only way: the choices came with the question.
+// Reviews climb: choices first, then the reader's own words, then a new case (the server says which). A typed one has
+// to be tried, because recalling is what makes an idea stay. "I don't know" is the way down: it brings the choices.
 const HOW = { own_words: 'You picked the right answer before. This time, say it in your own words.', new_case: 'You know this one. Now try it on something new.' };
-function Typed({ review, busy, unchecked, onAnswer, onChoices }) {
+function Typed({ review, busy, unchecked, onAnswer }) {
   const [text, setText] = useState('');
   if (unchecked) return <p>We could not check that one. Pick the answer instead:</p>;
   return (
@@ -50,7 +50,6 @@ function Typed({ review, busy, unchecked, onAnswer, onChoices }) {
       <textarea className="review-answer" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} disabled={busy} aria-label={review.question} placeholder="A sentence is enough" />
       <p className="review-retry">
         <button type="submit" className="button" disabled={busy || !text.trim()}>{busy ? 'Checking' : 'Check'}</button>
-        <button type="button" className="button link" disabled={busy} onClick={onChoices}>Show me choices</button>
       </p>
     </form>
   );
@@ -116,12 +115,12 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
               {NEEDS[open.needsWork] && <p className="muted small">{NEEDS[open.needsWork]}</p>}
               {HOW[open.ask] && !choices && <p className="muted small">{HOW[open.ask]}</p>}
               <p><strong>{open.question}</strong></p>
-              {HOW[open.ask] && choices !== 'asked' && <Typed key={open.reviewId} review={open} busy={busy} unchecked={choices === 'unchecked'} onAnswer={(t) => answer(open, null, t)} onChoices={() => setChoices('asked')} />}
+              {HOW[open.ask] && choices !== 'asked' && <Typed key={open.reviewId} review={open} busy={busy} unchecked={choices === 'unchecked'} onAnswer={(t) => answer(open, null, t)} />}
               <ul className="ov-list">
                 {(!HOW[open.ask] || choices) && open.choices.map((c) => (
                   <li key={c.id}><button type="button" className="button secondary" disabled={busy} onClick={() => answer(open, c.id)}>{c.text}</button></li>
                 ))}
-                <li><button type="button" className="button link" disabled={busy} onClick={() => answer(open, null)}>I don&rsquo;t know</button></li>
+                <li><button type="button" className="button link" disabled={busy} onClick={() => (HOW[open.ask] && !choices ? setChoices('asked') : answer(open, null))}>I don&rsquo;t know</button></li>
               </ul>
             </div>
           )}

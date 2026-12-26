@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/predictions.js, commit 8f8d2f5857f2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/predictions.js, commit 66a24d4b12a7) by scripts/sync-detection.mjs. Do not edit here. */
 /* predictions.js — "before you read on" prompts for one assigned reading.
  *
  *   GET {ASSIGNMENTS_URL}/:assignmentId/predictions -> 200 { predictions: [{ unitId, afterUnitIds, prompt, says? }] }
