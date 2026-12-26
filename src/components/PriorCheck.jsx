@@ -4,12 +4,18 @@ import { answerPriorCheck, fetchPriorCheck, readLocal, rememberForSkip, STATUS_W
 // "Check what you already know" (assigned readings). One or two questions per section, chosen by the server from the
 // top of the section's reasoning down. Pick an option, then say how sure you are, or press "I don't know". A section
 // you already know can be skipped, and the reading interrupts you less there; where nothing was known, help comes as
-// an explanation first. The reader can stop at any time. Nothing is scored, ranked or sent to the instructor.
+// an explanation first. Every section gets one question before any gets a second, and after ENOUGH the check stops by
+// itself with the rest offered (students found eleven in a row long). The reader can stop at any time. Nothing is
+// scored, ranked or sent to the instructor.
+const ENOUGH = 5;
+
 export default function PriorCheck({ assignmentId, sessionToken }) {
   const [check, setCheck] = useState(null); // null loading, false none, { strands, remembered }
   const [local, setLocal] = useState(() => readLocal(assignmentId));
   const [started, setStarted] = useState(false);
   const [stopped, setStopped] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const [upTo, setUpTo] = useState(ENOUGH);
   const [pick, setPick] = useState(null);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(null); // the result of the last answer: { item, result }
@@ -26,9 +32,9 @@ export default function PriorCheck({ assignmentId, sessionToken }) {
   // The server's label wins; a reader with learner memory off keeps the labels on this device instead.
   const statusOf = (s) => (s.status !== 'unknown' ? s.status : local.statuses[s.index] ?? 'unknown');
   const strands = check.strands.map((s) => ({ ...s, status: statusOf(s), next: s.status !== 'unknown' ? s.next : (local.next?.[s.index] !== undefined ? local.next[s.index] : s.next) }));
-  const current = strands.find((s) => s.next);
+  const current = strands.find((s) => s.next && s.status === 'unknown') ?? strands.find((s) => s.next);
   const item = current ? current.items.find((it) => it.id === current.next) : null;
-  const done = !current || stopped;
+  const done = !current || stopped || asked >= upTo;
 
   async function send(answer) {
     if (!current || busy) return;
@@ -46,6 +52,8 @@ export default function PriorCheck({ assignmentId, sessionToken }) {
       setLocal(next);
       writeLocal(assignmentId, next);
       setCheck((c) => ({ ...c, strands: c.strands.map((s) => (s.index === current.index ? { ...s, status: r.status, next: r.next?.id ?? null, items: r.next && !s.items.some((it) => it.id === r.next.id) ? [...s.items, r.next] : s.items } : s)) }));
+      setAsked((n) => n + 1);
+      window.dispatchEvent(new CustomEvent('alcoia:prior-check'));
       setShown({ item, result: r.result, dontKnow: answer.dontKnow === true });
     } catch {
       setShown({ item, error: true });
@@ -103,6 +111,7 @@ export default function PriorCheck({ assignmentId, sessionToken }) {
       )}
       {!done && <button type="button" className="link-button" onClick={() => setStopped(true)}>Stop the check</button>}
       {done && <Summary strands={strands} />}
+      {done && current && !stopped && <button type="button" className="link-button" onClick={() => setUpTo(Infinity)}>Check a few more</button>}
     </div>
   );
 }

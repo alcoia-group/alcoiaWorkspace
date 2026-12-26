@@ -82,7 +82,11 @@ export default function ProveSkip({ assignmentId, sessionToken, items, start, co
         className="secondary"
         disabled={offer.tried}
         title={offer.tried ? 'You tried this part already. Keep reading it.' : 'Answer a few questions to skip this part.'}
-        onClick={() => { locked.current = offer; setResults({}); setPicks({}); setOpen(true); }}
+        onClick={() => {
+          locked.current = offer; setResults({}); setPicks({}); setOpen(true);
+          // Seen here is seen: a question left unanswered in this panel does not come back on a card a minute later.
+          for (const it of offer.fresh) if (!readSeen(assignmentId)[it.id]) markSeen(assignmentId, it.id, 'a');
+        }}
       >
         {offer.tried ? 'Tried this part' : 'Prove it to skip'}
       </button>

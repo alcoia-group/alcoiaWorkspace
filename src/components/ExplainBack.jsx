@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { goToPart } from '../detection/leftOpenBridge.js';
 import { ApiError, apiGet } from '../lib/api.js';
 import { MIN_READ_MS, REVEAL_SCREENS, instructorLine, pickVariant, wording } from '../lib/explainBackWording.js';
 import { MAX_CHARS, MIN_CHARS, fetchExplainBackAvailability, saveLastFeedback, submitExplainBack, wasUsedHere } from '../lib/explainBack.js';
@@ -98,6 +99,7 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
       setFeedback(res.ideas);
       setComingBack({ checkLater: res.checkLater ?? 0, lookAgain: res.lookAgain ?? 0 });
       setUsed(true);
+      window.dispatchEvent(new CustomEvent('alcoia:growth')); // an idea explained from memory starts its plant
       saveLastFeedback(assignmentId, res.ideas);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setUsed(true); // handed in before, somewhere else: it is gone
@@ -139,7 +141,15 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
             {feedback.map((idea, i) => (
               <li key={i} data-level={idea.level}>
                 <span className="eb-mark" aria-hidden="true">{MARK[idea.level]}</span>
-                <span><strong>{LABEL[idea.level]}.</strong> {idea.text}</span>
+                <span>
+                  <strong>{LABEL[idea.level]}.</strong> {idea.text}
+                  {idea.says && (
+                    <span className="eb-says">
+                      The reading says: <q>{idea.says}</q>{' '}
+                      <button type="button" className="link-button" onClick={() => goToPart({ text: idea.says })}>Show me</button>
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

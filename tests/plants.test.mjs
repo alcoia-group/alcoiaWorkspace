@@ -13,3 +13,10 @@ test('what an answer did, never with a number', () => {
   assert.equal(growthLine({ idea: 'Demand', from: 0, stage: 1 }), 'Demand: a seed. It grows when you answer on your own.');
   assert.equal(growthLine(null), null);
 });
+
+test('the end of a reading says what the reader did, never how long they looked', async () => {
+  const { pickLeftOpen, REASON_WORDS } = await import('../src/lib/leftOpen.js');
+  const parts = [{ unitId: 'a', reason: 'missed' }, { unitId: 'b', reason: 'slow' }, { unitId: 'c', reason: 'slow' }, { unitId: 'd', reason: 'skimmed' }, { unitId: 'e', reason: 'skipped' }];
+  assert.deepEqual(pickLeftOpen(parts).map((p) => p.unitId), ['a', 'e', 'b', 'c']);
+  assert.doesNotMatch(Object.values(REASON_WORDS).join(' '), /quick|long|slow|fast/i);
+});

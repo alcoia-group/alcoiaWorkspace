@@ -37,12 +37,12 @@ test('a handler that throws or finds no paragraph reports false, never an error'
   off2();
 });
 
-test('listeners hear availability changes, and the three choices are the three self-report answers', () => {
+test('listeners hear availability changes, and the choices are the self-report answers and one for a reader who does not believe it', () => {
   const seen = [];
   const un = subscribeSelfReportAvailable((on) => seen.push(on));
   const off = registerSelfReportAt(() => true);
   off();
   un();
   assert.deepEqual(seen, [true, false]);
-  assert.deepEqual(SELF_REPORT_CHOICES.map((c) => c.subtype), ['confusion', 'overload', 'disengaged']);
+  assert.deepEqual(SELF_REPORT_CHOICES.map((c) => c.subtype), ['confusion', 'unconvinced', 'overload', 'disengaged']);
 });

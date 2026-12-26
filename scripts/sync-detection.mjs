@@ -73,5 +73,7 @@ for (const { dir, skip, only } of INCLUDE) {
     count++;
   }
 }
+// The plant drawings are used by the app's own screens too, which cannot import from public/.
+fs.copyFileSync(path.join(dest, 'shared', 'plant-drawing.js'), path.join(root, 'src', 'lib', 'plantDrawing.js'));
 fs.writeFileSync(path.join(dest, '..', 'SOURCE.txt'), `alcoia extension src, commit ${commit}\n${count} files, copied by scripts/sync-detection.mjs\n`);
 console.log(`copied ${count} files from ${source} (commit ${commit}) to ${path.relative(root, dest)}`);

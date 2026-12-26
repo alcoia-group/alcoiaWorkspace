@@ -47,6 +47,20 @@ export function takePendingEmail() {
   return email;
 }
 
+// Someone who read what the instructor sees and pressed "Sign in to join" has said yes. Signing in then finishes the
+// join; without this they came back to the same page, thought they were in, and left it. Kept an hour, on this device.
+const INVITE_KEY = 'alcoia_assignments_joining';
+export function setJoining(invite) {
+  try { localStorage.setItem(INVITE_KEY, JSON.stringify({ ...invite, until: Date.now() + 3600_000 })); } catch { /* they press Join again */ }
+}
+export function takeJoining(token) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(INVITE_KEY) || 'null');
+    localStorage.removeItem(INVITE_KEY);
+    return saved?.token === token && saved.until > Date.now() ? saved : null;
+  } catch { return null; }
+}
+
 // Where to go after sign-in finishes. The emailed link opens in a fresh page
 // load, so router state is gone by then; this carries the destination (for
 // example an invite page) across it.

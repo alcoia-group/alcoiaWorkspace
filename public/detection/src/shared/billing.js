@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/billing.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/billing.js, commit 7612ea1b9d9d) by scripts/sync-detection.mjs. Do not edit here. */
 /* billing.js — checkout and the manage/cancel portal (item E3)
  *
  * Same shape as install-token.js/session.js/entitlements.js: small,

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/response-signals.js, commit 888e6fb112f2) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/response-signals.js, commit 7612ea1b9d9d) by scripts/sync-detection.mjs. Do not edit here. */
 /* response-signals.js — what the reader actually answered
  *
  * Top of the signal hierarchy, and the only ground truth in the system.

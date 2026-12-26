@@ -16,6 +16,7 @@ let active = null; // one detector per page
 
 import { markSeen, readSeen } from '../lib/proveSkip.js';
 import { documentBlocks } from './documentBlocks.js';
+import { registerAsk, registerGoTo, setLeftOpen } from './leftOpenBridge.js';
 import { registerSelfReportAt, setSelfReportEnabled } from './selfReportBridge.js';
 
 const loadModule = (p) => import(/* @vite-ignore */ `${DETECTION_BASE}/${p}`);
@@ -142,6 +143,13 @@ export async function startDetection({ assignmentId = null, observers = null, lo
     askedElsewhere: () => (assignmentId ? Object.entries(readSeen(assignmentId)).filter(([, mark]) => mark !== 'h').map(([id]) => id) : []),
     onAsked: (id) => { if (assignmentId && !readSeen(assignmentId)[id]) markSeen(assignmentId, id, 'a'); },
     getSession: getSessionFn,
+    // No card on top of the page's own questions, or of the end of the reading while the reader is looking at it.
+    readerBusy: () => {
+      if (document.querySelector('.skip-panel, .prep fieldset')) return true;
+      const end = document.querySelector('.end-of-reading, .explain-back')?.getBoundingClientRect();
+      return Boolean(end && end.top < window.innerHeight * 0.6 && end.bottom > 0);
+    },
+    onGrowth: () => { window.dispatchEvent(new CustomEvent('alcoia:growth')); },
     surface: 'workspace', // BETA-FEEDBACK: beta answers say which product asked
     ui,
     esc: uiModule.esc,
@@ -194,13 +202,48 @@ export async function startDetection({ assignmentId = null, observers = null, lo
   }, { signal });
 
   ui.installResizeWatcher?.();
+  // Time on the check before the reading, the plants or the outline is not time on the first paragraph. It counts until
+  // the reader scrolls again: someone reading the result of the check is still not reading.
+  let elsewhere = Date.now();
+  let above = false;
+  const notYet = () => { orchestrator.notReading?.(elsewhere); elsewhere = Date.now(); };
+  document.addEventListener('click', (e) => {
+    above = Boolean(e.target?.closest?.('.prep, .plants, .skip-panel, .viewer-controls, .prep-closed'));
+    if (above) notYet();
+  }, { signal, capture: true });
+  document.addEventListener('scroll', () => { if (above) { notYet(); above = false; } }, { signal, capture: true });
+  // The check before reading said what they know: ask about it less from now on, not from the next visit on.
+  window.addEventListener('alcoia:prior-check', () => { hostApi.refreshEstimates?.(); }, { signal });
   orchestrator.installListeners(signal);
   orchestrator.primeParagraph();
+
+  // What the reader left open, for the end of the reading; and the way back to one of those parts.
+  if (hostApi.leftOpen) {
+    onStop(hostApi.leftOpen.subscribe(setLeftOpen));
+    onStop(() => setLeftOpen([]));
+    const plain = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    // part.text: the first words of a paragraph, or any sentence in it.
+    const blockOf = (part) => {
+      const start = plain(part.text).slice(0, 60);
+      return start ? (readerBlockSource() || []).find((b) => plain(b.el?.innerText || b.el?.textContent).includes(start)) : null;
+    };
+    onStop(registerAsk(async (part) => { const b = blockOf(part); return b ? hostApi.askAbout(b.el, part.index ?? null) : false; }));
+    onStop(registerGoTo((part) => {
+      const block = blockOf(part);
+      if (!block) return false;
+      const box = document.documentElement.classList.contains('is-fullscreen') ? document.querySelector('.annotator') : window;
+      const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      box.scrollBy({ top: block.el.getBoundingClientRect().top - window.innerHeight * 0.28, behavior: calm ? 'auto' : 'smooth' });
+      if (part.unitId) hostApi.offerHelpAt?.(block.el, part.unitId, part.index);
+      try { ui.highlightElement(block.el, 3500); } catch { /* a PDF part has no element to mark */ }
+      return true;
+    }));
+  }
 
   // The selection toolbar's "I'm stuck here" buttons: the same self-report as the bottom-right card, with the paragraph known.
   const syncSelfReportEnabled = () => setSelfReportEnabled(settingsNow.assistantEnabled && settingsNow.showInterventions);
   syncSelfReportEnabled();
-  onStop(registerSelfReportAt((node, subtype) => hostApi.reportSelfStateAt?.(node, subtype) === true));
+  onStop(registerSelfReportAt((node, subtype, words) => hostApi.reportSelfStateAt?.(node, subtype, words) === true));
   onStop(() => setSelfReportEnabled(true));
 
   onStop(() => {

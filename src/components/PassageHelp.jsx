@@ -13,6 +13,7 @@ export default function PassageHelp({ rootRef }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(null); // null | true | false
   const node = useRef(null);
+  const words = useRef('');
   const pressing = useRef(false);
   const busy = useRef(false);
   const closing = useRef(0);
@@ -27,7 +28,7 @@ export default function PassageHelp({ rootRef }) {
       const el = at?.nodeType === 1 ? at : at?.parentElement;
       const inReading = el && rootRef.current?.querySelector('.annotator-doc')?.contains(el)
         && !el.closest('[data-anno-skip], .annotator-ui, input, textarea');
-      if (inReading && sel.toString().trim().length >= MIN_CHARS) { node.current = at; setOpen(true); } else setOpen(false);
+      if (inReading && sel.toString().trim().length >= MIN_CHARS) { node.current = at; words.current = sel.toString(); setOpen(true); } else setOpen(false);
     };
     const onChange = () => { clearTimeout(timer); timer = setTimeout(read, SETTLE_MS); };
     const onUp = () => { pressing.current = false; onChange(); };
@@ -46,7 +47,7 @@ export default function PassageHelp({ rootRef }) {
   const ask = (subtype) => {
     if (busy.current) return;
     busy.current = true;
-    setSent(selfReportAt(node.current, subtype));
+    setSent(selfReportAt(node.current, subtype, words.current));
     closing.current = setTimeout(close, 1100);
   };
 

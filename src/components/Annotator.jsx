@@ -260,11 +260,12 @@ export default function Annotator({ docKey, title, children }) {
   };
   const panel = editable && panelChoice;
   const selectionNode = useRef(null);
+  const selectionWords = useRef('');
   const [helpAvailable, setHelpAvailable] = useState(selfReportAvailable());
   const [helpSent, setHelpSent] = useState(false);
   useEffect(() => subscribeSelfReportAvailable(setHelpAvailable), []);
   const askHelp = (subtype) => {
-    const sent = selfReportAt(selectionNode.current, subtype);
+    const sent = selfReportAt(selectionNode.current, subtype, selectionWords.current);
     setHelpSent(sent ? 'sent' : 'none');
     window.setTimeout(() => { setHelpSent(false); setPopover(null); }, 1100);
   };
@@ -372,6 +373,7 @@ export default function Annotator({ docKey, title, children }) {
       if (tool !== 'select') return;
       pending.current = got.pieces;
       selectionNode.current = got.node;
+      selectionWords.current = String(window.getSelection() || '');
       setPopover({ kind: 'new', x: Math.min(got.rect.left + got.rect.width / 2, window.innerWidth - 150), y: got.rect.bottom + 8, above: got.rect.top });
     }, 0);
   };

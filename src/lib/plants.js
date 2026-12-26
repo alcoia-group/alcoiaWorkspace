@@ -1,5 +1,5 @@
 // The words for the plants (components/Plants.jsx). Stage 0 is an idea nothing has been answered on yet.
-export const STAGE_NAMES = ['Not planted yet', 'Seed', 'Sprout', 'Young plant', 'Shrub', 'Tree'];
+export const STAGE_NAMES = ['Not started', 'Seed', 'Sprout', 'Young plant', 'Shrub', 'Tree'];
 
 const many = (n, one, more) => (n === 1 ? one : more);
 
@@ -7,7 +7,7 @@ export function plantsLine(ideas) {
   const growing = ideas.filter((i) => i.stage >= 2).length;
   const check = ideas.filter((i) => i.needsCheck).length;
   const total = `${ideas.length} ${many(ideas.length, 'idea', 'ideas')} in this reading`;
-  if (!ideas.some((i) => i.stage > 0)) return `${total}.`;
+  if (!growing) return `${total}.`;
   return `${total}. ${growing} growing${check ? `, ${check} ${many(check, 'needs', 'need')} a check` : ''}.`;
 }
 

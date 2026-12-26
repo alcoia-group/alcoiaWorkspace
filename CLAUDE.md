@@ -132,3 +132,14 @@ A wrong pick, on a reading card (synced from the extension) or on a review (`Kep
 
 ## 26 December 2026 (night, later): no question twice
 Cards never repeat a question, and "Not really" brings another way of explaining (synced from the extension, its CLAUDE.md, same date). The check before reading, prove-it-to-skip and the cards leave out each other's questions (`askedElsewhere` and `onAsked` in `boot.js`, mark 'a' in `proveSkip.js`); a right answer the student was unsure of is no longer asked again.
+
+## 26 December 2026 (class simulation): the end of a reading, plants you can see, joining in one go
+- `components/LeftOpen.jsx`: under the reading, "Still open" lists what the reader left (up to three, two of them "Not checked yet"), each with "Ask me" (one question on a card) and "Show me". Only what they did is said, never how long they looked: students called that being watched. Then the bed of plants, named.
+- `components/Plants.jsx` draws the plants (`lib/plantDrawing.js`, copied from the extension by `scripts/sync-detection.mjs`); the bed at the top appears once something has grown.
+- The check before reading asks each part once before asking any part twice and stops after five, with "Check a few more" (eleven in a row was too long).
+- "Sign in to join" finishes the join after signing in (`setJoining` / `takeJoining`, one hour, this device), as long as what the instructor sees has not changed. A student had signed in, missed the button and lost the class.
+- A reading added since the app was last open said "Material not available" the first time, because the list was the kept copy. `ReaderPage` now asks the server before saying no.
+- "Explain it back" shows the reading's sentence for an idea that was partly covered or missing, and what was covered starts its plant.
+Checked in Chromium against a real local server at 1360 and 390 px, with a stand-in for the AI. Not on a real phone.
+- "Not convinced" is the fourth help choice (selection menu and the phone strip); the selected words go with it (`selfReportBridge.js`).
+- "Still open" only gets shorter while the reader works through it. The end bed shows grown plants only; a part not met yet reads "Not started".

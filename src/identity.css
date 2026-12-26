@@ -184,16 +184,17 @@ label.field .muted { font-weight: 400; }
 .passage-help { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483646; background: #fff; color: var(--ink); border-top: 1.5px solid var(--field-border); box-shadow: 0 -6px 20px rgba(20, 52, 42, .16); padding: 6px 12px max(12px, env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; }
 .passage-help-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 15px; }
 .passage-help-x { background: none; border: 0; color: inherit; width: 44px; height: 44px; margin-right: -12px; padding: 0; font-size: 15px; }
-.passage-help-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.passage-help-row button { min-height: 46px; padding: 0 4px; font-size: 14px; }
+.passage-help-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.passage-help-row button { min-height: 46px; padding: 0 2px; font-size: 13px; }
 .passage-help p { margin: 0; min-height: 46px; }
 
 /* Small drawings beside a word (components/Glyph.jsx). */
 .glyph { display: inline-block; vertical-align: -0.2em; margin-right: 0.4em; flex: none; }
 .passage-help-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; }
 .passage-help-row .glyph { margin: 0; }
-.annotator-pop .help-row { flex-wrap: nowrap; }
-.annotator-pop .help-row button { padding-inline: 8px; white-space: nowrap; }
+.annotator-pop .help-row { display: grid; grid-template-columns: 1fr 1fr; }
+.annotator-pop .help-row > [role='status'] { grid-column: 1 / -1; }
+.annotator-pop .help-row button { padding-inline: 10px; white-space: nowrap; justify-content: flex-start; text-align: left; }
 
 /* Reviews: how far an idea has come, seed to tree. Steps still to come are faint. */
 .growth { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0; }
@@ -203,20 +204,31 @@ label.field .muted { font-weight: 400; }
 .growth-row .is-now { opacity: 1; border-color: currentColor; }
 .growth-row .glyph { margin: 0; }
 
-/* The plants (components/Plants.jsx): one line above the reading, which opens to the ideas. */
-.reader > .plants { box-sizing: border-box; width: calc(100% - 24px); max-width: 880px; margin: 12px auto; }
-.plants > summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 32px; padding-right: 28px; cursor: pointer; }
-.plants > summary::after { content: ''; position: absolute; right: 4px; top: 8px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.plants[open] > summary::after { transform: rotate(225deg); top: 14px; }
+/* The plants (components/Plants.jsx): each idea at its real height on one bed, above the reading and again at its end. */
+.reader > .plants, .reader > .end-of-reading { box-sizing: border-box; width: calc(100% - 24px); max-width: 880px; margin: 12px auto; }
+.reader > .end-of-reading { margin: 24px auto; }
+.plants > summary { position: relative; display: block; min-height: 32px; padding-right: 28px; cursor: pointer; }
+.plants > summary::after { content: ''; position: absolute; right: 4px; top: 6px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.plants[open] > summary::after { transform: rotate(225deg); top: 12px; }
 .plants > summary::-webkit-details-marker { display: none; }
-.plants > p { max-width: 70ch; margin: 10px 0 0; }
+.plants > p { max-width: 70ch; margin: 12px 0 0; }
 .plants-row { display: inline-flex; align-items: flex-end; gap: 6px; color: var(--leaf, #1F5A47); }
-.plants-row .glyph, .plants-list .glyph { margin: 0; }
-.plant-none { display: inline-block; flex: none; background: radial-gradient(circle, currentColor 0 2px, transparent 2.5px); opacity: 0.35; }
-.plants-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 24px; }
-.plants-list li { display: flex; align-items: center; gap: 12px; }
-.plants-list li > span:last-child { display: grid; line-height: 1.35; }
-.plants-list .needs-check .glyph { opacity: 0.45; }
+.plants-row .glyph { margin: 0; }
+.bed { list-style: none; margin: 10px 0 0; padding: 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0 6px; border-bottom: 3px solid #6B5241; }
+.bed li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.bed-plant { line-height: 0; }
+.bed .needs-check .bed-plant { opacity: 0.45; }
+.bed-named { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 14px 10px; border-bottom: 0; padding: 0; margin-top: 14px; }
+.bed-named li { justify-content: flex-start; }
+.bed-named .bed-plant { align-self: stretch; text-align: center; border-bottom: 3px solid #6B5241; }
+.bed-name { display: grid; padding-top: 8px; text-align: center; line-height: 1.3; font-size: 15px; overflow-wrap: anywhere; }
+.end-of-reading .left-open + .link-button { margin: 4px 0; }
+.left-open { list-style: none; margin: 10px 0 0; padding: 0; }
+.left-open li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid #E3DEEC; }
+.left-open li > span:first-child { flex: 1 1 260px; display: grid; gap: 2px; }
+.left-open-why { font-weight: 700; }
+.left-open q { quotes: none; font-family: Literata, Georgia, serif; }
+.end-of-reading .left-open ~ .bed { margin-top: 22px; }
 .plants-mini { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
 .plants-mini .plants-row { gap: 3px; }
 .grew { display: flex; align-items: center; gap: 8px; }
@@ -230,3 +242,8 @@ button.btn-danger:hover:not(:disabled) { background: #861A3B; }
 /* A wrong pick on a review: one more look before the answer. */
 .review-retry { display: flex; align-items: center; gap: 14px; }
 .review-span { margin: 8px 0 14px; padding: 10px 14px; border: 1px solid var(--field-border); border-radius: var(--r); font-family: 'Literata', Georgia, serif; }
+
+.left-open-do { display: inline-flex; align-items: center; gap: 14px; }
+.eb-says { display: block; margin-top: 4px; }
+.eb-says q { font-family: Literata, Georgia, serif; }
+.end-of-reading > p { margin: 10px 0 0; }

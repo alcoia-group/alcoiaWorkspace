@@ -18,6 +18,7 @@ export default function BeforeYouRead({ assignmentId, content, sessionToken, per
   const [items, setItems] = useState(null); // null = loading, [] = none
   const [results, setResults] = useState({}); // itemId -> { choiceId, correct, correctChoiceId, explanation }
   const outline = outlineOf(content);
+  const manyPlaces = new Set(outline.map((o) => o.where)).size > 1; // "Page 1" on every line says nothing
 
   useEffect(() => {
     // Assigned readings get the prior-knowledge check below instead of warm-up questions.
@@ -58,11 +59,11 @@ export default function BeforeYouRead({ assignmentId, content, sessionToken, per
         <button type="button" className="link-button" onClick={() => { remember(assignmentId, 'skipped'); setOpen(false); }}>Skip</button>
       </div>
       {outline.length > 0 && (
-        <details open>
-          <summary>Outline</summary>
+        <details>
+          <summary>Outline, {outline.length} parts</summary>
           <ol className="prep-outline">
             {outline.map((o, i) => (
-              <li key={i} style={{ marginLeft: (o.level - 1) * 16 }}>{o.text} <span className="muted">{o.where}</span></li>
+              <li key={i} style={{ marginLeft: (o.level - 1) * 16 }}>{o.text}{manyPlaces && <> <span className="muted">{o.where}</span></>}</li>
             ))}
           </ol>
         </details>

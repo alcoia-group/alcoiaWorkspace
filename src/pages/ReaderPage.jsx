@@ -1,5 +1,6 @@
 import KeptAndReviews from '../components/KeptAndReviews.jsx';
 import Plants from '../components/Plants.jsx';
+import { live } from '../lib/live.js';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
@@ -13,6 +14,7 @@ import Detection from '../detection/Detection.jsx';
 import ExplainBack from '../components/ExplainBack.jsx';
 import FoundQuestions from '../components/FoundQuestions.jsx';
 import { fetchDocQuestions, placeGroups } from '../lib/docQuestions.js';
+import EndOfReading from '../components/LeftOpen.jsx';
 import Connections from '../components/Connections.jsx';
 import { fetchSectionMarks, saveSectionMarks } from '../lib/sectionMarks.js';
 import { wordLayout } from '../lib/proveSkip.js';
@@ -42,8 +44,13 @@ export default function ReaderPage() {
     let cancelled = false;
     (async () => {
       try {
-        const items = await fetchMyAssignments(session.sessionToken);
-        const assignment = items.find((a) => a.assignmentId === assignmentId) ?? null;
+        const mine = async () => (await fetchMyAssignments(session.sessionToken)).find((a) => a.assignmentId === assignmentId) ?? null;
+        let assignment = await mine();
+        // The list may be the copy from before this reading was added or this class joined. Ask the server before saying no.
+        if (!assignment) {
+          live.clear();
+          assignment = await mine();
+        }
         if (!assignment) {
           if (!cancelled) setState({ status: 'missing' });
           return;
@@ -184,6 +191,7 @@ export default function ReaderPage() {
         </Suspense>
         </Annotator>
         <Detection assignmentId={assignmentId} />
+        <EndOfReading assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <Connections assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <ExplainBack assignmentId={assignmentId} sessionToken={session.sessionToken} format={doc.content.format} slideAtEnd={slideAtEnd} />
         {downloadError && <p className="alert alert-error">The download link could not be created.</p>}

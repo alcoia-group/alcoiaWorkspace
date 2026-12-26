@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LegalLinks from '../components/LegalLinks.jsx';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { ApiError } from '../lib/api.js';
 import { previewInvite, acceptInvite } from '../lib/invites.js';
-import { setReturnPath } from '../lib/session.js';
+import { setJoining as rememberJoining, setReturnPath, takeJoining } from '../lib/session.js';
 import ReportingNotice from '../components/ReportingNotice.jsx';
 
 const PREVIEW_ERRORS = {
@@ -33,6 +33,7 @@ export default function InvitePage() {
   const [joining, setJoining] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [joinError, setJoinError] = useState('');
+  const resumed = useRef(false);
 
   useEffect(() => {
     if (!token) return undefined;
@@ -50,14 +51,15 @@ export default function InvitePage() {
   function goSignIn() {
     const here = location.pathname + location.search;
     setReturnPath(here);
+    rememberJoining({ token, name: displayName, mode: state.info.reportingMode, completion: state.info.completionVisible === true });
     navigate('/sign-in', { state: { from: here } });
   }
 
-  async function handleJoin() {
+  async function handleJoin(name = displayName) {
     setJoining(true);
     setJoinError('');
     try {
-      await acceptInvite(token, session.sessionToken, displayName);
+      await acceptInvite(token, session.sessionToken, name);
       navigate('/assignments', { replace: true });
     } catch (err) {
       const code = err instanceof ApiError ? err.code : null;
@@ -73,6 +75,16 @@ export default function InvitePage() {
       setJoining(false);
     }
   }
+
+  // Back from signing in: finish what they already agreed to, unless what the instructor sees has changed since.
+  useEffect(() => {
+    if (!session || state.status !== 'ready' || resumed.current) return;
+    resumed.current = true;
+    const saved = takeJoining(token);
+    if (!saved || saved.mode !== state.info.reportingMode || saved.completion !== (state.info.completionVisible === true)) return;
+    handleJoin(typeof saved.name === 'string' ? saved.name : '');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, state]);
 
   return (
     <section className="page narrow">
@@ -95,7 +107,7 @@ export default function InvitePage() {
             </label>
           )}
           {session ? (
-            <button type="button" onClick={handleJoin} disabled={joining}>
+            <button type="button" onClick={() => handleJoin()} disabled={joining}>
               {joining ? 'Joining' : 'Join this class'}
             </button>
           ) : (
