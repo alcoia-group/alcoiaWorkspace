@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/carousel-pick.js, commit c9e39833bdae) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/carousel-pick.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
 /* Which paragraphs the smooth-reading carousel asks about (pure, no page access, no model).
  *
  * The carousel asks at most a few questions, one per paragraph, drawn from the paragraphs read since the last card.

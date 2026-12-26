@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Glyph from './Glyph.jsx';
 import { apiGet } from '../lib/api.js';
-import { STAGE_NAMES, plantsLine } from '../lib/plants.js';
+import { STAGE_NAMES, plantsLine, readingStage } from '../lib/plants.js';
 import { plantDrawing } from '../lib/plantDrawing.js';
 
 // The learner's own plants: each idea of a reading grows as they show it on their own. The server decides the stage
@@ -42,20 +42,30 @@ export function Bed({ ideas, named = false }) {
   );
 }
 
-// Above the reading: the bed, and one line. It opens to the names. The full bed stands again at the end of the reading.
+// The reading's one plant, drawn large, with its name in words.
+export function ReadingPlant({ ideas, children }) {
+  const stage = readingStage(ideas.map((i) => i.stage));
+  return (
+    <span className="reading-plant">
+      <Drawing stage={stage} height={80} tallest={stage} />
+      <span><strong>This reading: {STAGE_NAMES[stage].toLowerCase()}</strong>{children}</span>
+    </span>
+  );
+}
+
+// Above the reading: its one plant. It opens to each idea's plant. Both stand again at the end of the reading.
 export default function Plants({ assignmentId, sessionToken }) {
   const ideas = useIdeas(assignmentId, sessionToken);
-  const [open, setOpen] = useState(false);
   if (!ideas.length) return null;
   return (
-    <details className="ov-card plants" onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="ov-card plants">
       <summary>
-        <span>{plantsLine(ideas)}</span>
-        {!open && ideas.some((i) => i.stage > 0) && <Bed ideas={ideas} />}
+        <ReadingPlant ideas={ideas}><span className="muted">{plantsLine(ideas)}</span></ReadingPlant>
       </summary>
       <Bed ideas={ideas} named />
       <p className="muted">
-        An idea grows when you answer about it on your own, and again when you still know it weeks later. Only you see this.
+        An idea grows when you answer about it on your own, and again when you still know it weeks later. The plant for
+        the whole reading shows how far two out of three ideas have come. Only you see this.
       </p>
     </details>
   );
@@ -77,10 +87,11 @@ export function usePlantSummaries(sessionToken, fresh) {
 export function PlantSummary({ summary }) {
   if (!summary?.ideas) return null;
   const { stages = [], growing, ideas, needsCheck } = summary;
+  const stage = readingStage(stages);
   return (
     <div className="plants-mini muted small">
-      <span className="plants-row" aria-hidden="true">{[...stages].filter((s) => s > 0).sort((a, b) => b - a).slice(0, 6).map((s, i) => <Plant key={i} stage={s} size={18} />)}</span>
-      {growing} of {ideas} {ideas === 1 ? 'idea' : 'ideas'} growing{needsCheck ? `, ${needsCheck} ${needsCheck === 1 ? 'needs' : 'need'} a check` : ''}
+      {stage > 0 && <span className="plants-row"><Plant stage={stage} size={18} /></span>}
+      {STAGE_NAMES[stage]}. {growing} of {ideas} {ideas === 1 ? 'idea' : 'ideas'} growing{needsCheck ? `, ${needsCheck} ${needsCheck === 1 ? 'needs' : 'need'} a check` : ''}
     </div>
   );
 }

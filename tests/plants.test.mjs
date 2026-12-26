@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { plantsLine, growthLine } from '../src/lib/plants.js';
+import { plantsLine, growthLine, readingStage } from '../src/lib/plants.js';
 
 test('the line above a reading counts ideas and says what wants a check', () => {
   const i = (stage, needsCheck = false) => ({ stage, needsCheck });
@@ -19,4 +19,12 @@ test('the end of a reading says what the reader did, never how long they looked'
   const parts = [{ unitId: 'a', reason: 'missed' }, { unitId: 'b', reason: 'slow' }, { unitId: 'c', reason: 'slow' }, { unitId: 'd', reason: 'skimmed' }, { unitId: 'e', reason: 'skipped' }];
   assert.deepEqual(pickLeftOpen(parts).map((p) => p.unitId), ['a', 'e', 'b', 'c']);
   assert.doesNotMatch(Object.values(REASON_WORDS).join(' '), /quick|long|slow|fast/i);
+});
+
+test('the plant for a whole reading is as far as two out of three ideas', () => {
+  assert.equal(readingStage([0, 0, 0]), 0);
+  assert.equal(readingStage([5, 0, 0]), 1); // one idea far ahead is still only a seed for the reading
+  assert.equal(readingStage([2, 2, 0]), 2);
+  assert.equal(readingStage([5, 5, 3]), 5);
+  assert.equal(readingStage([5, 3, 3]), 3);
 });

@@ -212,6 +212,8 @@ label.field .muted { font-weight: 400; }
 .plants[open] > summary::after { transform: rotate(225deg); top: 12px; }
 .plants > summary::-webkit-details-marker { display: none; }
 .plants > p { max-width: 70ch; margin: 12px 0 0; }
+.reading-plant { display: flex; align-items: flex-end; gap: 14px; min-height: 80px; }
+.reading-plant > span:last-child { display: grid; gap: 2px; padding-bottom: 4px; }
 .plants-row { display: inline-flex; align-items: flex-end; gap: 6px; color: var(--leaf, #1F5A47); }
 .plants-row .glyph { margin: 0; }
 .bed { list-style: none; margin: 10px 0 0; padding: 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 0 6px; border-bottom: 3px solid #6B5241; }

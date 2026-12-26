@@ -3,6 +3,16 @@ export const STAGE_NAMES = ['Not started', 'Seed', 'Sprout', 'Young plant', 'Shr
 
 const many = (n, one, more) => (n === 1 ? one : more);
 
+// One plant for the whole reading: the furthest stage that two out of three of its ideas have reached, and a seed as soon
+// as anything has started. It does not shrink, because no idea's plant does.
+export function readingStage(stages = []) {
+  if (!stages.some((s) => s > 0)) return 0;
+  const need = Math.ceil((stages.length * 2) / 3);
+  let at = 1;
+  for (let s = 2; s <= 5; s += 1) if (stages.filter((x) => x >= s).length >= need) at = s;
+  return at;
+}
+
 export function plantsLine(ideas) {
   const growing = ideas.filter((i) => i.stage >= 2).length;
   const check = ideas.filter((i) => i.needsCheck).length;

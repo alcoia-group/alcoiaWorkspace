@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { askPart, goToPart, subscribeLeftOpen } from '../detection/leftOpenBridge.js';
 import { pickLeftOpen, REASON_WORDS } from '../lib/leftOpen.js';
-import { Bed, useIdeas } from './Plants.jsx';
+import { Bed, ReadingPlant, useIdeas } from './Plants.jsx';
 
 const SHOWN = 3;
 
@@ -58,6 +58,7 @@ export default function EndOfReading({ assignmentId, sessionToken }) {
       )}
       {ideas.length > 0 && (
         <>
+          {growing && <ReadingPlant ideas={ideas} />}
           {growing && <Bed ideas={ideas.filter((i) => i.stage > 0)} named />}
           <p className="muted small">{growing ? 'Each idea grows when you answer about it on your own. Only you see this.' : 'Each idea in this reading has a plant. It starts when you answer about the idea on your own. Only you see this.'}</p>
         </>

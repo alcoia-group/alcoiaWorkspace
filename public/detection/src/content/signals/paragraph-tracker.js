@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/paragraph-tracker.js, commit c9e39833bdae) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/paragraph-tracker.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
 /* paragraph-tracker.js — which paragraph is being read, from the viewport alone
  *
  * Why this exists: enterParagraph/leaveParagraph used to be called only from

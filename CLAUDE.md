@@ -143,3 +143,6 @@ Cards never repeat a question, and "Not really" brings another way of explaining
 Checked in Chromium against a real local server at 1360 and 390 px, with a stand-in for the AI. Not on a real phone.
 - "Not convinced" is the fourth help choice (selection menu and the phone strip); the selected words go with it (`selfReportBridge.js`).
 - "Still open" only gets shorter while the reader works through it. The end bed shows grown plants only; a part not met yet reads "Not started".
+
+## 26 December 2026: one plant for a whole reading
+`readingStage` (`lib/plants.js`): the furthest stage two out of three ideas have reached, a seed once anything has started. It is drawn large above a reading (it opens to each idea) and at the end, and is a small icon with its name on the overview. Owner: drawings only above and below a reading; cards and the overview use the small icons. Private to the learner, not shown to instructors.

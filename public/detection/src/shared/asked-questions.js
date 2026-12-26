@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/asked-questions.js, commit c9e39833bdae) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/asked-questions.js, commit e6b787c75324) by scripts/sync-detection.mjs. Do not edit here. */
 // The questions this reader has already been shown, so none is shown twice. Kept on this device (chrome.storage.local; in
 // the workspace, the same call backed by the browser): random question ids only, in one list per assigned reading, or per
 // passage elsewhere. fetchQuestions (host.js) sends the ids of that one list as `seen`, so the server answers with others,
