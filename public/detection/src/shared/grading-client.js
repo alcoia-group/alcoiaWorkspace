@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/grading-client.js, commit 66a24d4b12a7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/grading-client.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
 /* grading-client.js — free-text answer grading, extracted for reuse (item 43)
  *
  * Pulled out of host.js so quiz.js — a normal extension page, not the
@@ -30,7 +30,7 @@ const UNGRADED = Object.freeze({ verdict: 'unknown', span: null, reason: 'unavai
 const UNDECIDED = Object.freeze({ verdict: 'unknown', span: null, reason: 'undecided' });
 
 export function createGradingClient({ callBackend, getGradeUrl, checkBudget, log, warn } = {}) {
-  async function fetchGrading({ passage, span, spanRole, question, answer, level } = {}) {
+  async function fetchGrading({ passage, span, spanRole, question, answer, level, claim } = {}) {
     // recognition (deterministic) and adversarial (never graded) are both
     // refused here structurally — not by trusting every call site to
     // remember not to call this function for either.
@@ -53,6 +53,7 @@ export function createGradingClient({ callBackend, getGradeUrl, checkBudget, log
         question: String(question || '').slice(0, 500),
         answer: trimmedAnswer,
         level,
+        ...(claim ? { claim: String(claim).slice(0, 300) } : {}), // the wrong answer the reader was asked to put right
       };
       const resp = await callBackend('apiPost', getGradeUrl(), body);
       if (!resp.ok) { log?.(`Grading unavailable (${resp.status || resp.error || 'error'})`); return { ...UNGRADED }; }

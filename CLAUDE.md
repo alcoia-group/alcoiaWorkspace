@@ -152,3 +152,6 @@ Checked in Chromium against a real local server at 1360 and 390 px, with a stand
 
 ## 26 December 2026: typed first
 A typed review shows only the box; "I don't know" brings the choices, and an answer the server could not check still goes to them. Detection synced: typed cards while reading work the same way, and every second quick check is typed (extension CLAUDE.md, same date).
+
+## 30 December 2026: detection synced (Sam)
+Some typed quick checks show a made-up person's wrong answer to put right (extension CLAUDE.md, same date).
