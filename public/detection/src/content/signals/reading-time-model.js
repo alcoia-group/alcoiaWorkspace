@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/reading-time-model.js, commit 66a24d4b12a7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/reading-time-model.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
 /* reading-time-model.js: how long a paragraph should take THIS reader.
  *
  * The old expectation picked one of four speeds from a difficulty grade, so a paragraph one point past a
