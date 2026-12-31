@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aheadOf, lastTimeLine, nextLine, partAt } from '../src/lib/parts.js';
+import { ALL_SIZES, sizeName, aheadOf, lastTimeLine, nextLine, partAt } from '../src/lib/parts.js';
 
 const part = (start, end, more = {}) => ({ start, end, words: 900, minutes: 6, title: null, ideas: [], opening: null, pages: null, ...more });
 
@@ -31,4 +31,10 @@ test('"last time" is for someone who has been away, and only when there is somet
   assert.equal(lastTimeLine(parts, 1, now - 60_000, now), null);
   assert.equal(lastTimeLine(parts, 0, now - 3_600_000, now), null);
   assert.equal(lastTimeLine(parts, 1, null, now), null);
+});
+
+test('a part is named by its size, and by the idea when the document has no headings', () => {
+  assert.equal(sizeName('section', 'headings'), 'One section');
+  assert.equal(sizeName('section', 'ideas'), 'One idea');
+  assert.deepEqual(ALL_SIZES.map((s) => Boolean(sizeName(s))), [true, true, true, true, true]);
 });

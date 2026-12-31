@@ -121,12 +121,13 @@ export default function ReaderPage() {
   // in follows from their saved place, so nothing new is kept but the choice itself, a setting on the account.
   const navigate = useNavigate();
   const wordCount = state.status === 'ready' ? state.assignment.documents[0]?.wordCount ?? null : null;
-  const [parts, setParts] = useState([]);
+  const [cut, setCut] = useState({ parts: [] });
+  const { parts } = cut;
   const hasContent = Boolean(content);
   useEffect(() => {
     if (!hasContent) return undefined;
     let cancelled = false;
-    fetchParts(assignmentId, session.sessionToken, account).then((p) => { if (!cancelled) setParts(p); });
+    fetchParts(assignmentId, session.sessionToken, account).then((c) => { if (!cancelled) setCut(c); });
     return () => { cancelled = true; };
   }, [hasContent, assignmentId, session.sessionToken, account]);
   const [chosen, setChosen] = useState(null); // what they picked on this page; until then, their setting
@@ -139,6 +140,16 @@ export default function ReaderPage() {
     saveSettings({ read_in_parts: on }, session.sessionToken).catch(() => {}); // not saved: this page still does as asked
     setReached(partAt(parts, here ?? startIndex));
     setChosen(on);
+  }
+  // Another size: cut again from the place they are at. Only the latest choice counts.
+  const sizeAsk = useRef(0);
+  async function chooseSize(size) {
+    const ask = ++sizeAsk.current;
+    saveSettings({ part_size: size }, session.sessionToken).catch(() => {});
+    const next = await fetchParts(assignmentId, session.sessionToken, account, size);
+    if (ask !== sizeAsk.current || next.parts.length === 0) return;
+    setReached(partAt(next.parts, here ?? startIndex));
+    setCut(next);
   }
   // Going somewhere later in the reading (a link, a skipped stretch) opens the parts up to there, at once.
   const openTo = (index) => flushSync(() => setReached(partAt(parts, index)));
@@ -218,7 +229,7 @@ export default function ReaderPage() {
         <Plants assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <BeforeYouRead assignmentId={assignmentId} content={doc.content} sessionToken={session.sessionToken} />
         {parts.length > 0 && (
-          <PartsBar parts={parts} at={partOn ? partNow : partAt(parts, here ?? startIndex)} on={partOn} onChange={chooseParts}
+          <PartsBar cut={cut} at={partOn ? partNow : partAt(parts, here ?? startIndex)} on={partOn} onChange={chooseParts} onSize={chooseSize}
             total={estimateMinutes({ wordCount, baseline: pace.baseline, help: pace.help })?.minutes ?? null} />
         )}
         <Annotator docKey={`a:${assignmentId}`} title={assignment.name || assignment.className}>

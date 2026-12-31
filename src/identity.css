@@ -254,6 +254,7 @@ button.btn-danger:hover:not(:disabled) { background: #861A3B; }
 /* One part at a time (components/Parts.jsx): one line above the reading, and the end of a part. */
 .parts-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; box-sizing: border-box; width: calc(100% - 24px); max-width: 880px; margin: 12px auto; font-size: 16px; }
 .parts-title { margin-left: 4px; }
+.parts-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 html .docx-page:has(> [data-block][hidden]) { min-height: 0; }
 [data-block][hidden], [data-page][hidden] { display: none; }
 .part-end { box-sizing: border-box; width: calc(100% - 24px); max-width: 640px; margin: 8px auto 48px; padding: 24px; background: #fff; border-radius: 4px; }

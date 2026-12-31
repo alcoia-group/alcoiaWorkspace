@@ -3,6 +3,12 @@
 // part a reader is in always follows from their place. No parts (short reading, slides, older server): nothing is offered.
 export const partAt = (parts, index) => Math.max(0, parts.findIndex((p) => index <= p.end));
 
+// How big a part is: a section of the document, or minutes at the reader's pace. The server says which ones cut this reading.
+export const SIZE_NAMES = { section: 'One section', 3: '3 minutes', 6: '6 minutes', 10: '10 minutes', 15: '15 minutes' };
+export const ALL_SIZES = ['section', '3', '6', '10', '15'];
+// A document without headings is cut where it brings in a new idea.
+export const sizeName = (size, sectionsBy) => (size === 'section' && sectionsBy === 'ideas' ? 'One idea' : SIZE_NAMES[size]);
+
 // The paragraphs of the parts not opened yet. Something left open there on an earlier visit cannot be shown from here.
 export const aheadOf = (parts, at) => new Set(parts.slice(at + 1).flatMap((p) => p.unitIds ?? []));
 

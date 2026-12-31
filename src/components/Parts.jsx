@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { askPart, goToPart, subscribeLeftOpen } from '../detection/leftOpenBridge.js';
 import { pickLeftOpen, REASON_WORDS } from '../lib/leftOpen.js';
 import { formatMinutes } from '../lib/readingTime.js';
-import { aheadOf, nextLine } from '../lib/parts.js';
+import { aheadOf, nextLine, sizeName } from '../lib/parts.js';
 
 const about = (m) => `about ${formatMinutes(m)}`;
 
 // Above the reading: the choice, or which part they are in. Always reversible, never timed.
-export function PartsBar({ parts, at, total, on, onChange }) {
+export function PartsBar({ cut, at, total, on, onChange, onSize }) {
+  const { parts, size, sizes, sectionsBy } = cut;
   const { title, minutes } = parts[at];
   if (!on) {
     return (
@@ -20,7 +21,16 @@ export function PartsBar({ parts, at, total, on, onChange }) {
   return (
     <div className="parts-bar">
       <span><strong>Part {at + 1} of {parts.length}</strong>{title ? <> <span className="parts-title">{title}</span></> : null}, {about(minutes)}</span>
-      <button type="button" className="link-button" onClick={() => onChange(false)}>Show the whole reading</button>
+      <span className="parts-do">
+        {sizes.length > 1 && (
+          <label>Each part{' '}
+            <select value={size} onChange={(e) => onSize(e.target.value)}>
+              {sizes.map((s) => <option key={s} value={s}>{sizeName(s, sectionsBy)}</option>)}
+            </select>
+          </label>
+        )}
+        <button type="button" className="link-button" onClick={() => onChange(false)}>Show the whole reading</button>
+      </span>
     </div>
   );
 }
