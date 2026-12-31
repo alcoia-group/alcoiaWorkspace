@@ -166,3 +166,7 @@ Checked in Chromium against a local server at 1280 and 390 px, a PDF at 1280 (be
 
 ## 31 December 2026: detection synced (quick checks by idea)
 A run of quick checks covers different ideas, and Sam gives a mistake people really make, when the server says so (extension CLAUDE.md, same date).
+
+## 31 December 2026: a shared computer
+Marks, notes, answers and what the reading help remembers are kept on the device, and were kept per reading, not per person: a classmate signing in on the same library computer saw them. `lib/deviceOwner.js` puts one person's aside when another signs in and brings them back later. A new key that starts with `alcoia_` is covered unless it is listed as shared there. Limit: an LMS sign-in that carries no address changes nothing until the reading opens with one. `__ALCOIA_OPEN_SHADOW__` is set in `boot.js` (extension CLAUDE.md, same date).
+After the last review the plants and "needs a check" are asked for again (`live.refresh()` in `KeptAndReviews.jsx`), and a line about an idea starts with a capital (`growthLine`, here and in the extension).

@@ -5,7 +5,7 @@ export const REASON_WORDS = {
   help_no: 'The explanation did not help',
   dont_know: 'You did not know this yet',
   missed: 'You missed a question on this',
-  help: 'You got help here',
+  help: 'An explanation came up here',
   skipped: 'You skipped a question on this',
   slow: 'Not checked yet',
   skimmed: 'Not checked yet',

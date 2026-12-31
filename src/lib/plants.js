@@ -25,7 +25,7 @@ export function plantsLine(ideas) {
 export function growthLine(growth) {
   const name = STAGE_NAMES[growth?.stage];
   if (!name || growth.stage < 1) return null;
-  const idea = growth.idea || 'This idea';
+  const idea = growth.idea?.replace(/^\p{Ll}(?=\p{Ll}*(?:\P{L}|$))/u, (c) => c.toUpperCase()) || 'This idea'; // not mRNA
   if (growth.from === 0 && growth.stage === 1) return `${idea}: a seed. It grows when you answer on your own.`;
   if (growth.from === growth.stage) return `${idea} grew a little (${name}).`;
   return growth.from > 0 ? `${idea} grew: ${STAGE_NAMES[growth.from]} to ${name}.` : `${idea} grew: ${name}.`;
