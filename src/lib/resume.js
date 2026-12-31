@@ -12,7 +12,7 @@ export function loadPosition(account, id) {
   try {
     const p = JSON.parse(localStorage.getItem(keyFor(account, id)) || 'null');
     if (!p || !Number.isInteger(p.index) || !Number.isInteger(p.total) || p.total < 1 || p.index < 0 || p.index >= p.total) return null;
-    return { index: p.index, total: p.total };
+    return { index: p.index, total: p.total, at: Number(p.at) || null };
   } catch {
     return null;
   }

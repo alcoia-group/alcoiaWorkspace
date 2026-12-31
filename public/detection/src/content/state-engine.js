@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/state-engine.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/state-engine.js, commit 23a068866601) by scripts/sync-detection.mjs. Do not edit here. */
 /* state-engine.js — single reading-state estimate for alcoia
  *
  * Replaces the two independent pipelines that used to each fire their own

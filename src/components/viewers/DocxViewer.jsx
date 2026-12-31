@@ -42,20 +42,22 @@ function Runs({ runs }) {
 // `offset` (top-level blocks only) is the number of blocks before this page, so every top-level block
 // carries `data-block`, its index through the whole document. "Prove it to skip" uses it to know
 // where the reader is and where to go; it is an attribute only, no text is added to the page.
-function Blocks({ blocks, asset, marks, page, offset, slots }) {
+// `limit` (one part at a time): blocks after it are not shown yet. They stay in the page, so marks on them survive.
+function Blocks({ blocks, asset, marks, page, offset, slots, limit = Infinity }) {
   return blocks.map((block, i) => {
     let node = renderBlock(block, i, asset);
     if (node === null) return node;
     const at = offset === undefined ? undefined : offset + i;
-    const slot = at !== undefined ? slots?.[at] : undefined;
+    const later = at !== undefined && at > limit ? true : undefined;
+    const slot = at !== undefined && !later ? slots?.[at] : undefined;
     if (marks === undefined || page === undefined) {
-      const plain = at !== undefined && typeof node.type === 'string' ? cloneElement(node, { 'data-block': at }) : node;
+      const plain = at !== undefined && typeof node.type === 'string' ? cloneElement(node, { 'data-block': at, hidden: later }) : node;
       return slot ? <Fragment key={i}>{plain}{slot}</Fragment> : plain;
     }
     const unit = wordUnit(page, i);
     const optional = marks.optional.has(unit);
     return (
-      <div key={i} className={optional ? 'docx-unit is-optional' : 'docx-unit'} data-unit={unit} data-block={at}>
+      <div key={i} className={optional ? 'docx-unit is-optional' : 'docx-unit'} data-unit={unit} data-block={at} hidden={later}>
         {node}
         <MarkToggle marks={marks} unit={unit} className="mark-toggle secondary" />
         {slot}
@@ -113,7 +115,7 @@ function renderBlock(block, i, asset) {
 
 const ZOOM_STEPS = [0.75, 0.9, 1, 1.15, 1.3, 1.5];
 
-export default function DocxViewer({ content, title, asset, onDownload, marks, resume, slots }) {
+export default function DocxViewer({ content, title, asset, onDownload, marks, resume, slots, limit = Infinity, onBeyond, partLabel }) {
   const place = useResume(resume);
   const pages = content.pages;
   // The file's own body font and colour (Word); headings then inherit them unless a run says otherwise.
@@ -140,7 +142,7 @@ export default function DocxViewer({ content, title, asset, onDownload, marks, r
     let frame = 0;
     const update = () => {
       frame = 0;
-      const els = stageRef.current?.querySelectorAll('[data-block]');
+      const els = stageRef.current?.querySelectorAll('[data-block]:not([hidden])');
       if (!els || els.length === 0) return;
       let lo = 0;
       let hi = els.length - 1;
@@ -161,7 +163,10 @@ export default function DocxViewer({ content, title, asset, onDownload, marks, r
     };
   }, [zoomIndex]);
 
-  const scrollToBlock = (n) => stageRef.current?.querySelector(`[data-block="${n}"]`)?.scrollIntoView?.({ block: 'start' });
+  const scrollToBlock = (n) => {
+    if (n > limit) onBeyond?.(n); // shown first, so there is something to scroll to
+    stageRef.current?.querySelector(`[data-block="${n}"]`)?.scrollIntoView?.({ block: 'start' });
+  };
 
   // Links inside the document: jump to the block holding the place, and offer a way back.
   const anchors = useMemo(() => anchorIndex(pages, layout.offsets), [pages, layout]);
@@ -169,6 +174,7 @@ export default function DocxViewer({ content, title, asset, onDownload, marks, r
   const goToAnchor = (name) => {
     const at = anchors.get(name);
     if (!at) return;
+    if (at.block > limit) onBeyond?.(at.block);
     const find = () => stageRef.current?.querySelector(`[data-block="${at.block}"]`) ?? stageRef.current?.querySelector(`[data-page="${at.page + 1}"]`);
     find()?.scrollIntoView?.({ block: 'start' });
     back.remember(block, find);
@@ -207,7 +213,7 @@ export default function DocxViewer({ content, title, asset, onDownload, marks, r
       )}
       <div className="viewer-toolbar" role="toolbar" aria-label="Document controls">
         <span className="viewer-title">{title}</span>
-        <span className="viewer-pageno" aria-live="polite">Page {current} of {pages.length}</span>
+        <span className="viewer-pageno" aria-live="polite">{partLabel ? `${partLabel}, page ${current}` : `Page ${current} of ${pages.length}`}</span>
         <span className="viewer-controls">
           {bankId && bankItems && (
             <ProveSkip personal={Boolean(asset.personalId)} assignmentId={bankId} sessionToken={asset.sessionToken} items={bankItems} start={block} config={skipConfig} onSkip={scrollToBlock} />
@@ -230,8 +236,9 @@ export default function DocxViewer({ content, title, asset, onDownload, marks, r
             data-anno-scope={`d:${i + 1}`}
             ref={(el) => { pageRefs.current[i] = el; }}
             aria-label={`Page ${i + 1} of ${pages.length}`}
+            hidden={layout.offsets[i] > limit ? true : undefined}
           >
-            <Blocks blocks={page.blocks} asset={asset} marks={marks ?? undefined} page={i} offset={layout.offsets[i]} slots={slots?.block} />
+            <Blocks blocks={page.blocks} asset={asset} marks={marks ?? undefined} page={i} offset={layout.offsets[i]} slots={slots?.block} limit={limit} />
           </article>
         ))}
       </div>

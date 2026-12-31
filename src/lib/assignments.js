@@ -56,3 +56,21 @@ export function seenNoticeIds() {
 export function markNoticeSeen(id) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seenNoticeIds(), id].slice(-50))); } catch { /* storage can be unavailable */ }
 }
+
+// The reading cut into sittings (lib/parts.js). None, or an older server: the choice is not offered.
+// The pace the first cut was made at is kept on this device and sent back, so the parts stay where they were while the
+// reader's usual pace moves. Where they are in the reading is never sent.
+// `size` asks for one size now; without it the server uses the one on the account.
+const NO_PARTS = { size: null, sizes: [], sectionsBy: null, parts: [] };
+export async function fetchParts(assignmentId, sessionToken, account, size = null) {
+  const key = `alcoia_ws_pace:${(account || 'anon').toLowerCase()}:${assignmentId}`;
+  let kept = null;
+  try { kept = Number(localStorage.getItem(key)) || null; } catch { /* storage blocked */ }
+  const query = new URLSearchParams({ ...(kept ? { pace: kept } : {}), ...(size ? { size } : {}) }).toString();
+  try {
+    const cut = await apiGet(`/api/assignments/${assignmentId}/parts${query ? `?${query}` : ''}`, { sessionToken });
+    if (!Array.isArray(cut?.parts) || cut.parts.length < 2) return NO_PARTS;
+    try { if (!kept && cut.pace) localStorage.setItem(key, String(cut.pace)); } catch { /* the parts may move next time */ }
+    return { ...NO_PARTS, ...cut };
+  } catch { return NO_PARTS; }
+}

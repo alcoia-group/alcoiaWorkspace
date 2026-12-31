@@ -250,3 +250,25 @@ button.btn-danger:hover:not(:disabled) { background: #861A3B; }
 .eb-says { display: block; margin-top: 4px; }
 .eb-says q { font-family: Literata, Georgia, serif; }
 .end-of-reading > p { margin: 10px 0 0; }
+
+/* One part at a time (components/Parts.jsx): one line above the reading, and the end of a part. */
+.parts-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; box-sizing: border-box; width: calc(100% - 24px); max-width: 880px; margin: 12px auto; font-size: 16px; }
+.parts-title { margin-left: 4px; }
+.parts-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+html .docx-page:has(> [data-block][hidden]) { min-height: 0; }
+[data-block][hidden], [data-page][hidden] { display: none; }
+.part-end { box-sizing: border-box; width: calc(100% - 24px); max-width: 640px; margin: 8px auto 48px; padding: 24px; background: #fff; border-radius: 4px; }
+.part-end > p { margin: 0; }
+.part-end-where { color: var(--ink-muted); }
+.part-end .part-end-next { margin: 8px 0 18px; font-size: 21px; line-height: 1.35; font-weight: 600; }
+.part-end-next > span { font-weight: 400; }
+.part-end-do { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+@media (max-width: 700px) { .part-end { margin-bottom: 96px; } .part-end-do button { flex: 1 1 100%; } }
+.part-end-open { margin: 16px 0; padding: 16px 0; border-top: 1px solid var(--field-border); border-bottom: 1px solid var(--field-border); }
+.part-end-open > p { margin: 0 0 4px; }
+.part-end-open q { display: block; }
+.part-end-open .left-open-do { display: flex; margin-top: 10px; }
+.last-time { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; box-sizing: border-box; width: min(620px, calc(100% - 160px)); display: flex; align-items: flex-start; gap: 16px; padding: 14px 18px; background: #fff; border: 1px solid var(--field-border); border-radius: 4px; box-shadow: 0 10px 30px -14px rgba(20, 52, 42, 0.5); }
+.last-time p { margin: 0; flex: 1; }
+.last-time p > span { font-weight: 600; }
+@media (max-width: 700px) { .last-time { left: 12px; right: 76px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; transform: none; padding: 12px 14px; } }

@@ -2,10 +2,11 @@ import KeptAndReviews from '../components/KeptAndReviews.jsx';
 import Plants from '../components/Plants.jsx';
 import { live } from '../lib/live.js';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { formatDue, formatLabel } from '../lib/format.js';
-import { fetchDocument, fetchDownloadUrl, fetchMyAssignments } from '../lib/assignments.js';
+import { fetchDocument, fetchDownloadUrl, fetchMyAssignments, fetchParts } from '../lib/assignments.js';
 import DocxViewer from '../components/viewers/DocxViewer.jsx';
 import SlideViewer from '../components/viewers/SlideViewer.jsx';
 import BeforeYouRead from '../components/BeforeYouRead.jsx';
@@ -20,6 +21,9 @@ import { fetchSectionMarks, saveSectionMarks } from '../lib/sectionMarks.js';
 import { wordLayout } from '../lib/proveSkip.js';
 import { estimateMinutes, minutesLeft, formatMinutes } from '../lib/readingTime.js';
 import { fractionLeft, loadPosition, savePosition } from '../lib/resume.js';
+import { LastTime, PartEnd, PartsBar } from '../components/Parts.jsx';
+import { lastTimeLine, partAt } from '../lib/parts.js';
+import { saveSettings } from '../lib/settings.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 // pdf.js is large; only load it for a PDF.
 const PdfViewer = lazy(() => import('../components/viewers/PdfViewer.jsx'));
@@ -113,6 +117,52 @@ export default function ReaderPage() {
   }, [account, assignmentId, total]);
   const resume = useMemo(() => (total > 0 ? { initial: startIndex, onPosition } : undefined), [total, startIndex, onPosition]);
 
+  // One part at a time (lib/parts.js): what comes after the current part is not shown until they go on. Which part they are
+  // in follows from their saved place, so nothing new is kept but the choice itself, a setting on the account.
+  const navigate = useNavigate();
+  const wordCount = state.status === 'ready' ? state.assignment.documents[0]?.wordCount ?? null : null;
+  const [cut, setCut] = useState({ parts: [] });
+  const { parts } = cut;
+  const hasContent = Boolean(content);
+  useEffect(() => {
+    if (!hasContent) return undefined;
+    let cancelled = false;
+    fetchParts(assignmentId, session.sessionToken, account).then((c) => { if (!cancelled) setCut(c); });
+    return () => { cancelled = true; };
+  }, [hasContent, assignmentId, session.sessionToken, account]);
+  const [chosen, setChosen] = useState(null); // what they picked on this page; until then, their setting
+  const inParts = chosen ?? pace.inParts;
+  const offeredOpen = useRef(new Set());
+  const [reached, setReached] = useState(null); // the part they have opened up to
+  const partOn = inParts && parts.length > 0;
+  const partNow = partOn ? Math.min(parts.length - 1, reached ?? partAt(parts, startIndex)) : 0;
+  function chooseParts(on) {
+    saveSettings({ read_in_parts: on }, session.sessionToken).catch(() => {}); // not saved: this page still does as asked
+    setReached(partAt(parts, here ?? startIndex));
+    setChosen(on);
+  }
+  // Another size: cut again from the place they are at. Only the latest choice counts.
+  const sizeAsk = useRef(0);
+  async function chooseSize(size) {
+    const ask = ++sizeAsk.current;
+    saveSettings({ part_size: size }, session.sessionToken).catch(() => {});
+    const next = await fetchParts(assignmentId, session.sessionToken, account, size);
+    if (ask !== sizeAsk.current || next.parts.length === 0) return;
+    setReached(partAt(next.parts, here ?? startIndex));
+    setCut(next);
+  }
+  // Going somewhere later in the reading (a link, a skipped stretch) opens the parts up to there, at once.
+  const openTo = (index) => flushSync(() => setReached(partAt(parts, index)));
+  function nextPart() {
+    const { start } = parts[partNow + 1];
+    openTo(start);
+    document.querySelector(content.format === 'pdf' ? `[data-page="${start + 1}"]` : `[data-block="${start}"]`)?.scrollIntoView?.({ block: 'start' });
+  }
+  function stopHere() {
+    savePosition(account, assignmentId, parts[partNow + 1].start, total);
+    navigate('/');
+  }
+
   // The reading's own questions are offered where they are in the document (a slot the viewer renders), not as a banner.
   const [foundGroups, setFoundGroups] = useState([]);
   // QUESTIONS FOUND IN THE DOCUMENT CLOSED FOR NOW (owner decision, 26 November 2026): built and kept, switched off.
@@ -152,6 +202,8 @@ export default function ReaderPage() {
   }
   if (state.status === 'ready' && state.doc?.content) {
     const { assignment, doc } = state;
+    const lastPart = !partOn || partNow === parts.length - 1;
+    const lastTime = startIndex > 0 ? lastTimeLine(parts, partAt(parts, startIndex), saved.current.place?.at) : null;
     const Viewer = { pptx: SlideViewer, pdf: PdfViewer }[doc.content.format] ?? DocxViewer;
     return (
       <section className="reader">
@@ -176,6 +228,10 @@ export default function ReaderPage() {
         <KeptAndReviews sessionToken={session.sessionToken} assignmentId={assignmentId} />
         <Plants assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <BeforeYouRead assignmentId={assignmentId} content={doc.content} sessionToken={session.sessionToken} />
+        {parts.length > 0 && (
+          <PartsBar cut={cut} at={partOn ? partNow : partAt(parts, here ?? startIndex)} on={partOn} onChange={chooseParts} onSize={chooseSize}
+            total={estimateMinutes({ wordCount, baseline: pace.baseline, help: pace.help })?.minutes ?? null} />
+        )}
         <Annotator docKey={`a:${assignmentId}`} title={assignment.name || assignment.className}>
         <Suspense fallback={<p className="muted pad">Loading.</p>}>
           <Viewer
@@ -187,13 +243,22 @@ export default function ReaderPage() {
             marks={markState ? { ...markState, toggle: toggleMark } : null}
             resume={resume}
             slots={slots}
+            {...(partOn ? { limit: parts[partNow].end, onBeyond: openTo, partLabel: `Part ${partNow + 1} of ${parts.length}` } : {})}
           />
         </Suspense>
+        {partOn && !lastPart && (
+          <PartEnd at={partNow} parts={parts} offered={offeredOpen} onNext={nextPart} onStop={stopHere} />
+        )}
         </Annotator>
+        {partOn && lastTime && <LastTime text={lastTime} />}
         <Detection assignmentId={assignmentId} />
-        <EndOfReading assignmentId={assignmentId} sessionToken={session.sessionToken} />
-        <Connections assignmentId={assignmentId} sessionToken={session.sessionToken} />
-        <ExplainBack assignmentId={assignmentId} sessionToken={session.sessionToken} format={doc.content.format} slideAtEnd={slideAtEnd} />
+        {lastPart && (
+          <>
+            <EndOfReading assignmentId={assignmentId} sessionToken={session.sessionToken} />
+            <Connections assignmentId={assignmentId} sessionToken={session.sessionToken} />
+            <ExplainBack assignmentId={assignmentId} sessionToken={session.sessionToken} format={doc.content.format} slideAtEnd={slideAtEnd} />
+          </>
+        )}
         {downloadError && <p className="alert alert-error">The download link could not be created.</p>}
         {markError && <p className="alert alert-error">That change could not be saved. Try again.</p>}
       </section>

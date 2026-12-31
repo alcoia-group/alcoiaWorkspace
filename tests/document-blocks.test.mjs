@@ -19,6 +19,7 @@ function matches(n, sel) {
   return sel.split(',').map((s) => s.trim()).some((s) => {
     if (s === '[aria-hidden="true"]') return n.attrs['aria-hidden'] === 'true';
     if (s === '[data-anno-scope]') return n.attrs['data-anno-scope'] != null;
+    if (s === '[hidden]') return n.attrs.hidden != null;
     if (s.startsWith('.')) return n.classes.includes(s.slice(1));
     return n.tagName === s.toUpperCase();
   });
@@ -93,4 +94,14 @@ test('a picture on a Word page is its own media block; an icon is not', () => {
   el('', { tag: 'img', parent: page, size: [MIN_PICTURE_PX - 1, 20] });
   const blocks = documentBlocks(docOf(body), () => null, seg);
   assert.deepEqual(blocks.map((b) => [b.el, b.media, b.words]), [[para, false, 16], [figure, true, 0]]);
+});
+
+test('a part that is not opened yet is not being read', () => {
+  const body = el('');
+  const page = el('', { attrs: { 'data-anno-scope': 'd:1' }, parent: body });
+  el('Shown now, in the part the reader has opened.', { tag: 'p', parent: page });
+  el('Comes later, in a part they have not opened.', { tag: 'p', attrs: { hidden: '' }, parent: page });
+  const later = el('', { attrs: { 'data-anno-scope': 'd:2', hidden: '' }, parent: body });
+  el('Also later, on a page of its own.', { tag: 'p', parent: later });
+  assert.deepEqual(documentBlocks(docOf(body), () => null, seg).map((b) => b.el.textContent), ['Shown now, in the part the reader has opened.']);
 });

@@ -146,7 +146,7 @@ export async function startDetection({ assignmentId = null, observers = null, lo
     // No card on top of the page's own questions, or of the end of the reading while the reader is looking at it.
     readerBusy: () => {
       if (document.querySelector('.skip-panel, .prep fieldset')) return true;
-      const end = document.querySelector('.end-of-reading, .explain-back')?.getBoundingClientRect();
+      const end = document.querySelector('.part-end, .end-of-reading, .explain-back')?.getBoundingClientRect();
       return Boolean(end && end.top < window.innerHeight * 0.6 && end.bottom > 0);
     },
     onGrowth: () => { window.dispatchEvent(new CustomEvent('alcoia:growth')); },

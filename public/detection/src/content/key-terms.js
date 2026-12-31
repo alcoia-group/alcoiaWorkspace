@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/key-terms.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/key-terms.js, commit 23a068866601) by scripts/sync-detection.mjs. Do not edit here. */
 /* key-terms.js — mark the passage's key words while an explanation is shown
  *
  * When an explain or repair card opens for a paragraph, one to three short phrases of that paragraph are marked on the
@@ -132,9 +132,10 @@ const MIN_SENTENCE_WORDS = 8;
 const MAX_SENTENCE_CHARS = 400;
 const LEAD = 1.3;
 
+// A decimal point (0.5) is not the end of a sentence.
 export function splitSentences(text) {
   const out = [];
-  const re = /[^.!?。！？]+(?:[.!?。！？]+["'”’)\]]*|$)/gu;
+  const re = /(?:[^.!?。！？]|(?<=\d)\.(?=\d))+(?:[.!?。！？]+["'”’)\]]*|$)/gu;
   let m;
   while ((m = re.exec(String(text || ''))) !== null) {
     const s = m[0].trim();
