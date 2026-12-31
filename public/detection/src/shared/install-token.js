@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/install-token.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/install-token.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
 /* install-token.js — the opaque per-install token that gates every AI call
  *
  * "No account is required to use the extension. AI calls are gated by an

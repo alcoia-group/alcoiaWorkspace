@@ -63,10 +63,10 @@ export function documentBlocks(doc, pdfBlockSource, segmentation) {
   const lang = segmentation.detectLanguage(doc);
   const blocks = [];
   for (const root of doc.querySelectorAll(DOCUMENT_ROOTS)) {
-    if (root.closest('[aria-hidden="true"]')) continue; // a slide on its way out
+    if (root.closest('[aria-hidden="true"], [hidden]')) continue; // a slide on its way out, or a part not opened yet
     if (isSlide(root)) { blocks.push(slideBlock(doc, root, segmentation, lang)); continue; }
     for (const el of root.querySelectorAll(BLOCKS)) {
-      if (el.closest('.annotator-ui')) continue; // the reader's own sticky notes are not the document
+      if (el.closest('.annotator-ui, [hidden]')) continue; // the reader's own sticky notes, or a part not opened yet
       if ((el.tagName || '').toLowerCase() === 'img') {
         if (bigEnough(el)) blocks.push({ el, words: 0, media: true });
         continue;

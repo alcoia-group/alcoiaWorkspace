@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -168,13 +168,13 @@ export async function createHost(deps) {
   const leftOpen = leftOpenModule.createLeftOpen({ readingId: assignmentId, storage: (() => { try { return chrome.storage.local; } catch (e) { return null; } })() });
   const askedAtEnd = new Set(); // questions the reader asked for from the list at the end of the reading
   /* One question about a part the reader left open, because they pressed "Ask me". A stored one when there is one left. */
-  async function askAbout(el, index = null) {
+  async function askAbout(el, index = null, ready = null) {
     const text = String(el?.innerText || el?.textContent || '').trim();
     const identity = computeIdentity(text);
     if (!text || !identity.knowledgeUnitId || !automaticInterventionGuard.tryAcquire()) return false;
     automaticInterventionGuard.release();
     lastNormalCardAt = Date.now(); // nothing else on top of the one they asked for
-    let questions = await fetchQuestions(text, { bankOnly: true });
+    let questions = ready || await fetchQuestions(text, { bankOnly: true });
     if (!questions.length) questions = await fetchQuestions(text, {});
     if (!questions.length) return false;
     const interventionId = interventionIdModule.generateInterventionId();
@@ -1252,6 +1252,63 @@ export async function createHost(deps) {
     try { found = orchestratorRef?.activateParagraphOf?.(node) === true; } catch (e) { found = false; }
     reportSelfState(subtype);
     return found;
+  }
+
+  // A way back in after "lost focus": the sentence that mattered in the part before, then one thing to look for in this
+  // paragraph. The question is the stored one for it (no model call); asking it is the reader's choice, and only then may a
+  // question be made. Nothing is said about their attention.
+  async function showWayBack(el, index = null) {
+    if (ui.hasVisibleQuestionCard()) return false;
+    const text = String(el?.innerText || el?.textContent || '').trim();
+    if (wordCount(text) < 20) return false;
+    const lang = uiLang();
+    const stored = assignmentId ? await fetchQuestions(text, { bankOnly: true }) : [];
+    const question = stored.find((q) => q.open === true) || null; // it makes sense without its choices
+    const root = !ui.hasVisibleQuestionCard() && reservePopup('sra-way-back', 'explain');
+    if (!root) return false;
+    const flat = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+    const before = flat(prevParagraphText);
+    let last = '';
+    if (wordCount(before) >= 12 && !flat(text).startsWith(before.slice(0, 80))) {
+      const usable = (x) => x && x.length <= 240 && wordCount(x) >= 5;
+      last = [keyTermsModule.centralSentence(before), ...keyTermsModule.splitSentences(before).reverse()].find(usable) || '';
+    }
+    if (isRtl(lang)) root.setAttribute('dir', 'rtl');
+    root.innerHTML = `
+      <div class="sra-controls"><button class="sra-ctrl-btn sra-close-btn" title="${esc(t('card.dismiss', lang))}">✕</button></div>
+      <div class="sra-popup-body">
+        ${last ? `<div class="sra-q-about">${esc(t('back.before', lang))}</div><div class="sra-q-cite">${esc(last.trim())}</div>` : ''}
+        <div class="sra-q-tell">${esc(t(question ? 'back.find' : 'back.one', lang))}</div>
+        ${question ? `<div class="sra-q-text">${esc(question.q)}</div>` : ''}
+      </div>
+      <div class="sra-popup-divider"></div>
+      <div class="sra-actions"><button class="sra-btn sra-btn-primary sra-back-ask">${esc(t('back.ready', lang))}</button></div>`;
+    const close = () => closePopup(root, 'sra-way-back');
+    root.querySelector('.sra-close-btn').onclick = close;
+    const ready = root.querySelector('.sra-back-ask');
+    ready.onclick = async () => {
+      ready.disabled = true;
+      ready.textContent = t('card.thinking', lang);
+      const asked = await askAbout(el, index, question ? [question] : (stored.length ? stored : null)).catch(() => false);
+      if (asked) { close(); return; }
+      ready.remove();
+      root.querySelector('.sra-q-tell').textContent = t('back.none', lang);
+      root.querySelector('.sra-q-text')?.remove();
+    };
+    bringIntoView(el);
+    showPopup(root);
+    return true;
+  }
+
+  // Only when the paragraph is not already comfortably on screen. A PDF paragraph is not an element of the page itself.
+  function bringIntoView(el) {
+    try {
+      const r = el.getBoundingClientRect();
+      if (r.top >= 60 && r.bottom <= window.innerHeight * 0.75) return;
+      const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (el.isConnected) el.scrollIntoView({ block: r.height > window.innerHeight * 0.6 ? 'start' : 'center', behavior });
+      else window.scrollBy({ top: r.top - window.innerHeight * 0.25, behavior });
+    } catch (e) { /* the card still says what to do */ }
   }
 
   const SELF_REPORT_FINGERPRINT = 'sra-self-report';
@@ -2914,6 +2971,10 @@ export async function createHost(deps) {
       if (decision.action === 'nudge') {
         showNudge(target);
         if (target) highlightElement(target, 3000);
+        // "Lost focus" is the reader's own word (never something Alcoia guessed), so it gets a way back in, not only a mark.
+        if (decision.policyAction === 'nudge' && state?.isSelfReported === true && target) {
+          await showWayBack(target, paragraphIndex).catch(() => false);
+        }
         return true;
       }
       if (decision.action === 'ask') {

@@ -155,3 +155,7 @@ A typed review shows only the box; "I don't know" brings the choices, and an ans
 
 ## 30 December 2026: detection synced (Sam)
 Some typed quick checks show a made-up person's wrong answer to put right (extension CLAUDE.md, same date).
+
+## 31 December 2026: one part at a time
+A line above a long reading offers "Read one part, about 6 min" (`lib/parts.js`, pure; `components/Parts.jsx`). Whole sections first, short ones together, a long one split evenly between paragraphs, at the reader's own pace. What comes after the opened parts is hidden, not removed, so marks survive and detection leaves it alone. Which part they are in follows from the saved place; only the choice is stored (`alcoia_ws_parts:<account>`, this device, all readings). A link or a skip past the end opens the parts up to there. The end of a part offers going on and stopping as equals: no timer, no praise, no count of days. The end of the reading (still open, plants, explain it back) waits for the last part. Word, EPUB and PDF; not slides or own files. Detection synced: "lost focus" gives a way back in.
+Checked in Chromium against a local server at 1280 and 390 px, a PDF at 1280. Not on a real phone.

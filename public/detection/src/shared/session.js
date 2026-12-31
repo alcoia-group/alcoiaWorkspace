@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/session.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/session.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
 /* session.js — the paid-tier magic-link session (item S3)
  *
  * Mirrors install-token.js's shape and reasoning closely — read that file's

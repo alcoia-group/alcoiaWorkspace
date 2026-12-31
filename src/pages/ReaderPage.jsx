@@ -2,7 +2,8 @@ import KeptAndReviews from '../components/KeptAndReviews.jsx';
 import Plants from '../components/Plants.jsx';
 import { live } from '../lib/live.js';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { formatDue, formatLabel } from '../lib/format.js';
 import { fetchDocument, fetchDownloadUrl, fetchMyAssignments } from '../lib/assignments.js';
@@ -18,8 +19,10 @@ import EndOfReading from '../components/LeftOpen.jsx';
 import Connections from '../components/Connections.jsx';
 import { fetchSectionMarks, saveSectionMarks } from '../lib/sectionMarks.js';
 import { wordLayout } from '../lib/proveSkip.js';
-import { estimateMinutes, minutesLeft, formatMinutes } from '../lib/readingTime.js';
+import { estimateMinutes, minutesLeft, formatMinutes, paceFor } from '../lib/readingTime.js';
 import { fractionLeft, loadPosition, savePosition } from '../lib/resume.js';
+import { PartEnd, PartsBar } from '../components/Parts.jsx';
+import { partAt, partsOf, readsInParts, setReadsInParts } from '../lib/parts.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 // pdf.js is large; only load it for a PDF.
 const PdfViewer = lazy(() => import('../components/viewers/PdfViewer.jsx'));
@@ -113,6 +116,33 @@ export default function ReaderPage() {
   }, [account, assignmentId, total]);
   const resume = useMemo(() => (total > 0 ? { initial: startIndex, onPosition } : undefined), [total, startIndex, onPosition]);
 
+  // One part at a time (lib/parts.js): what comes after the current part is not shown until they go on. Which part they are
+  // in follows from their saved place, so nothing new is kept but the choice itself, on this device.
+  const navigate = useNavigate();
+  const wordCount = state.status === 'ready' ? state.assignment.documents[0]?.wordCount ?? null : null;
+  const parts = useMemo(() => (content && pace.ready ? partsOf(content, { wpm: paceFor(pace.baseline).wpm, help: pace.help, wordCount }) : []), [content, pace.ready, pace.baseline, pace.help, wordCount]);
+  const [inParts, setInParts] = useState(() => readsInParts(account));
+  const [reached, setReached] = useState(null); // the part they have opened up to
+  const partOn = inParts && parts.length > 0;
+  const partNow = partOn ? Math.min(parts.length - 1, reached ?? partAt(parts, startIndex)) : 0;
+  const partMinutes = (i) => estimateMinutes({ wordCount: Math.max(1, parts[i].words), baseline: pace.baseline, help: pace.help })?.minutes ?? 1;
+  function chooseParts(on) {
+    setReadsInParts(account, on);
+    setReached(partAt(parts, here ?? startIndex));
+    setInParts(on);
+  }
+  // Going somewhere later in the reading (a link, a skipped stretch) opens the parts up to there, at once.
+  const openTo = (index) => flushSync(() => setReached(partAt(parts, index)));
+  function nextPart() {
+    const { start } = parts[partNow + 1];
+    openTo(start);
+    document.querySelector(content.format === 'pdf' ? `[data-page="${start + 1}"]` : `[data-block="${start}"]`)?.scrollIntoView?.({ block: 'start' });
+  }
+  function stopHere() {
+    savePosition(account, assignmentId, parts[partNow + 1].start, total);
+    navigate('/');
+  }
+
   // The reading's own questions are offered where they are in the document (a slot the viewer renders), not as a banner.
   const [foundGroups, setFoundGroups] = useState([]);
   // QUESTIONS FOUND IN THE DOCUMENT CLOSED FOR NOW (owner decision, 26 November 2026): built and kept, switched off.
@@ -152,6 +182,7 @@ export default function ReaderPage() {
   }
   if (state.status === 'ready' && state.doc?.content) {
     const { assignment, doc } = state;
+    const lastPart = !partOn || partNow === parts.length - 1;
     const Viewer = { pptx: SlideViewer, pdf: PdfViewer }[doc.content.format] ?? DocxViewer;
     return (
       <section className="reader">
@@ -176,6 +207,11 @@ export default function ReaderPage() {
         <KeptAndReviews sessionToken={session.sessionToken} assignmentId={assignmentId} />
         <Plants assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <BeforeYouRead assignmentId={assignmentId} content={doc.content} sessionToken={session.sessionToken} />
+        {parts.length > 0 && (
+          <PartsBar parts={parts} at={partNow} on={partOn} onChange={chooseParts}
+            minutes={partMinutes(partOn ? partNow : partAt(parts, here ?? startIndex))}
+            total={estimateMinutes({ wordCount, baseline: pace.baseline, help: pace.help })?.minutes ?? null} />
+        )}
         <Annotator docKey={`a:${assignmentId}`} title={assignment.name || assignment.className}>
         <Suspense fallback={<p className="muted pad">Loading.</p>}>
           <Viewer
@@ -187,13 +223,21 @@ export default function ReaderPage() {
             marks={markState ? { ...markState, toggle: toggleMark } : null}
             resume={resume}
             slots={slots}
+            {...(partOn ? { limit: parts[partNow].end, onBeyond: openTo, partLabel: `Part ${partNow + 1} of ${parts.length}` } : {})}
           />
         </Suspense>
+        {partOn && !lastPart && (
+          <PartEnd at={partNow} count={parts.length} next={parts[partNow + 1]} minutes={partMinutes(partNow + 1)} onNext={nextPart} onStop={stopHere} />
+        )}
         </Annotator>
         <Detection assignmentId={assignmentId} />
-        <EndOfReading assignmentId={assignmentId} sessionToken={session.sessionToken} />
-        <Connections assignmentId={assignmentId} sessionToken={session.sessionToken} />
-        <ExplainBack assignmentId={assignmentId} sessionToken={session.sessionToken} format={doc.content.format} slideAtEnd={slideAtEnd} />
+        {lastPart && (
+          <>
+            <EndOfReading assignmentId={assignmentId} sessionToken={session.sessionToken} />
+            <Connections assignmentId={assignmentId} sessionToken={session.sessionToken} />
+            <ExplainBack assignmentId={assignmentId} sessionToken={session.sessionToken} format={doc.content.format} slideAtEnd={slideAtEnd} />
+          </>
+        )}
         {downloadError && <p className="alert alert-error">The download link could not be created.</p>}
         {markError && <p className="alert alert-error">That change could not be saved. Try again.</p>}
       </section>

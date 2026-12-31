@@ -126,7 +126,7 @@ function makeSignal() {
   };
 }
 
-function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot }) {
+function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot, later }) {
   const [ref, near] = useVisible('900px 0px');
   const canvasRef = useRef(null);
   const textRef = useRef(null);
@@ -136,6 +136,8 @@ function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot }) {
   const [drawn, setDrawn] = useState(false);
   const [hasPicture, setHasPicture] = useState(false);
   useEffect(() => { if (near) onNear?.(number); }, [near, number, onNear]);
+  // A page of a part not opened yet holds no text, so detection cannot take it for something being read.
+  useEffect(() => { if (later) textRef.current?.replaceChildren(); }, [later]);
   useEffect(() => {
     if (!near) return undefined;
     const signal = makeSignal();
@@ -153,6 +155,7 @@ function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot }) {
       data-page={number}
       data-anno-scope={`f:${number}`}
       aria-label={`Page ${number}`}
+      hidden={later ? true : undefined}
       style={{ width: base.w * scale, height: base.h * scale, '--scale-factor': scale, '--user-unit': 1, '--total-scale-factor': scale }}
     >
       <canvas ref={canvasRef} className="pdf-canvas" aria-hidden="true" data-drawn={drawn ? 'true' : undefined} />
@@ -165,7 +168,7 @@ function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot }) {
         />
       )}
     </article>
-    {slot}
+    {later ? null : slot}
     </>
   );
 }
@@ -200,7 +203,9 @@ function PdfThumb({ pdf, number, base, current, onSelect }) {
   );
 }
 
-export default function PdfViewer({ content, title, asset, onDownload, marks, resume, slots }) {
+// limit (one part at a time): the last page shown, 1-based; onBeyond(index) asks for a later one, 0-based like the place.
+export default function PdfViewer({ content, title, asset, onDownload, marks, resume, slots, limit = Infinity, onBeyond, partLabel }) {
+  const lastPage = limit + 1;
   const place = useResume(resume);
   const [pdf, setPdf] = useState(null);
   const [error, setError] = useState(false);
@@ -282,7 +287,10 @@ export default function PdfViewer({ content, title, asset, onDownload, marks, re
   }, [pdf, place, content.pageCount]);
   useEffect(() => { place.report(current - 1); }, [current, place]);
 
-  const scrollTo = (n) => stageRef.current?.querySelector(`[data-page="${n}"]`)?.scrollIntoView?.({ block: 'start' });
+  const beyond = useRef(null);
+  useEffect(() => { beyond.current = (n) => { if (n > lastPage) onBeyond?.(n - 1); }; }, [lastPage, onBeyond]);
+  const scrollTo = (n) => { beyond.current?.(n); goTo(n); };
+  const goTo = (n) => stageRef.current?.querySelector(`[data-page="${n}"]`)?.scrollIntoView?.({ block: 'start' });
   // A link to another page of the file: go there, and offer a way back.
   const back = useReturnPoint();
   const remember = back.remember;
@@ -290,7 +298,8 @@ export default function PdfViewer({ content, title, asset, onDownload, marks, re
   useEffect(() => { currentRef.current = current; }, [current]);
   const followLink = useCallback((n) => {
     const from = currentRef.current;
-    scrollTo(n);
+    beyond.current?.(n);
+    stageRef.current?.querySelector(`[data-page="${n}"]`)?.scrollIntoView?.({ block: 'start' });
     remember(from, () => stageRef.current?.querySelector(`[data-page="${n}"]`));
   }, [remember]);
 
@@ -307,7 +316,7 @@ export default function PdfViewer({ content, title, asset, onDownload, marks, re
       )}
       <div className="viewer-toolbar" role="toolbar" aria-label="PDF controls">
         <span className="viewer-title">{title}</span>
-        <span className="viewer-pageno" aria-live="polite">Page {current} of {content.pageCount}</span>
+        <span className="viewer-pageno" aria-live="polite">{partLabel ? `${partLabel}, page ${current}` : `Page ${current} of ${content.pageCount}`}</span>
         <OptionalBadge marks={marks} unit={pageUnit(current)} />
         <span className="viewer-controls">
           <MarkToggle marks={marks} unit={pageUnit(current)} />
@@ -323,12 +332,12 @@ export default function PdfViewer({ content, title, asset, onDownload, marks, re
       </div>
       <div className="slides-body pdf-body">
         <nav className="slides-rail" aria-label="Pages">
-          {pages.map((n) => (
+          {pages.filter((n) => n <= lastPage).map((n) => (
             <PdfThumb key={n} pdf={pdf} number={n} base={base} current={n === current} onSelect={() => scrollTo(n)} />
           ))}
         </nav>
         <div className="viewer-stage pdf-stage" ref={stageRef}>
-          {pages.map((n) => <PdfPage key={n} pdf={pdf} number={n} scale={scale} base={base} onGoto={followLink} describe={describe} slot={slots?.page?.[n]} />)}
+          {pages.map((n) => <PdfPage key={n} pdf={pdf} number={n} scale={scale} base={base} onGoto={followLink} describe={describe} slot={slots?.page?.[n]} later={n > lastPage} />)}
         </div>
       </div>
     </div>

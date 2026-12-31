@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/scroll-regression.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/scroll-regression.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
 /* scroll-regression.js — going back to re-read, and what it means when they stay
  *
  * Replaces gaze-features' line_reread_count, which bands raw viewport y by 20px

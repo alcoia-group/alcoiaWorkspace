@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/left-open.js, commit 4981cae2d1c7) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/left-open.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
 /* left-open.js: the parts of a reading that this reader left without settling them.
  *
  * Why. A student gets help, does not follow it, and scrolls on. Or skips the question, passes a dense paragraph in two
