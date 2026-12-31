@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/sure.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/sure.js, commit 23a068866601) by scripts/sync-detection.mjs. Do not edit here. */
 /* sure.js: is this sign of struggle strong enough to interrupt for?
  *
  * Sure  -> a card, as always (the policy still decides whether now is the time).

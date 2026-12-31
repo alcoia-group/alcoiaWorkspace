@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/segmentation.js, commit 0c2f0799aa30) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/segmentation.js, commit 23a068866601) by scripts/sync-detection.mjs. Do not edit here. */
 /* segmentation.js — counting words and sentences in scripts that do not mark
  * their boundaries the way English does.
  *

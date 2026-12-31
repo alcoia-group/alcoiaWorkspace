@@ -163,3 +163,6 @@ A line above a long reading offers "Read one part, about 6 min"; the choice is a
 - Coming back after half an hour or more, one line says what the part before was about (`LastTime`), and goes when they scroll a screen away.
 - Word, EPUB and PDF; not slides or own files. With an older server nothing is offered. Detection synced: "lost focus" gives a way back in.
 Checked in Chromium against a local server at 1280 and 390 px, a PDF at 1280 (before the cutting moved to the server). Not on a real phone.
+
+## 31 December 2026: detection synced (quick checks by idea)
+A run of quick checks covers different ideas, and Sam gives a mistake people really make, when the server says so (extension CLAUDE.md, same date).
