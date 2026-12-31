@@ -13,6 +13,7 @@ const COLORS = [
 const HERE = [
   ['enabled', 'Reading help', 'Offers help when a passage is hard.'],
   ['show_interventions', 'Show help cards', 'Questions and explanations that appear while you read.'],
+  ['read_in_parts', 'One part at a time', 'Long readings open about six minutes at a time, with a good place to stop after each part.'],
   ['auto_key_terms', 'Mark key words when explaining', 'Click a marked word to remove the mark.'],
   ['show_self_report', 'Show the “How is it going?” button', 'Lets you say a passage is hard yourself.'],
   ['autohide', 'Hide cards after a while', 'Cards close by themselves if you leave them.'],
@@ -21,6 +22,7 @@ const HERE = [
   // BETA-FEEDBACK: remove with the beta.
   ['beta_questions', 'Beta questions', 'One short question now and then. Answers are stored without your name or account.'],
 ];
+const AUTOHIDE_AT = HERE.findIndex(([key]) => key === 'autohide') + 1; // its "Hide after" row comes right under it
 const EXTENSION_ONLY = [
   ['explain_on_highlight', 'Explain what I highlight', 'Select text on a web page to get a short explanation.'],
   ['highlight_color', 'Colour highlights', 'Highlights you make on web pages are coloured.'],
@@ -174,7 +176,7 @@ export default function SettingsPage() {
         <h2 className="set-card-title">While you read</h2>
         {!ready ? <Placeholder rows={6} /> : (
           <>
-            {HERE.slice(0, 4).map(toggleRow)}
+            {HERE.slice(0, AUTOHIDE_AT).map(toggleRow)}
             {settings.autohide && (
               <Row sub label="Hide after" control={(
                 <select value={settings.autohide_timeout} onChange={(e) => change('autohide_timeout', Number(e.target.value))}>
@@ -182,7 +184,7 @@ export default function SettingsPage() {
                 </select>
               )} />
             )}
-            {HERE.slice(4).map(toggleRow)}
+            {HERE.slice(AUTOHIDE_AT).map(toggleRow)}
             {settings.dyslexia && (
               <Row sub label="Background tint" control={(
                 <select value={settings.dyslexia_color} onChange={(e) => change('dyslexia_color', e.target.value)}>

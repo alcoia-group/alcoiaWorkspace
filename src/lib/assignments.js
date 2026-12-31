@@ -56,3 +56,18 @@ export function seenNoticeIds() {
 export function markNoticeSeen(id) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seenNoticeIds(), id].slice(-50))); } catch { /* storage can be unavailable */ }
 }
+
+// The reading cut into sittings (lib/parts.js). None, or an older server: the choice is not offered.
+// The pace the first cut was made at is kept on this device and sent back, so the parts stay where they were while the
+// reader's usual pace moves. Where they are in the reading is never sent.
+export async function fetchParts(assignmentId, sessionToken, account) {
+  const key = `alcoia_ws_pace:${(account || 'anon').toLowerCase()}:${assignmentId}`;
+  let kept = null;
+  try { kept = Number(localStorage.getItem(key)) || null; } catch { /* storage blocked */ }
+  try {
+    const { pace, parts } = await apiGet(`/api/assignments/${assignmentId}/parts${kept ? `?pace=${kept}` : ''}`, { sessionToken });
+    if (!Array.isArray(parts) || parts.length < 2) return [];
+    try { if (!kept && pace) localStorage.setItem(key, String(pace)); } catch { /* the parts may move next time */ }
+    return parts;
+  } catch { return []; }
+}

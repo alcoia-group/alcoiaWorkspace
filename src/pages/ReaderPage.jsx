@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { formatDue, formatLabel } from '../lib/format.js';
-import { fetchDocument, fetchDownloadUrl, fetchMyAssignments } from '../lib/assignments.js';
+import { fetchDocument, fetchDownloadUrl, fetchMyAssignments, fetchParts } from '../lib/assignments.js';
 import DocxViewer from '../components/viewers/DocxViewer.jsx';
 import SlideViewer from '../components/viewers/SlideViewer.jsx';
 import BeforeYouRead from '../components/BeforeYouRead.jsx';
@@ -19,10 +19,11 @@ import EndOfReading from '../components/LeftOpen.jsx';
 import Connections from '../components/Connections.jsx';
 import { fetchSectionMarks, saveSectionMarks } from '../lib/sectionMarks.js';
 import { wordLayout } from '../lib/proveSkip.js';
-import { estimateMinutes, minutesLeft, formatMinutes, paceFor } from '../lib/readingTime.js';
+import { estimateMinutes, minutesLeft, formatMinutes } from '../lib/readingTime.js';
 import { fractionLeft, loadPosition, savePosition } from '../lib/resume.js';
-import { PartEnd, PartsBar } from '../components/Parts.jsx';
-import { partAt, partsOf, readsInParts, setReadsInParts } from '../lib/parts.js';
+import { LastTime, PartEnd, PartsBar } from '../components/Parts.jsx';
+import { lastTimeLine, partAt } from '../lib/parts.js';
+import { saveSettings } from '../lib/settings.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 // pdf.js is large; only load it for a PDF.
 const PdfViewer = lazy(() => import('../components/viewers/PdfViewer.jsx'));
@@ -117,19 +118,27 @@ export default function ReaderPage() {
   const resume = useMemo(() => (total > 0 ? { initial: startIndex, onPosition } : undefined), [total, startIndex, onPosition]);
 
   // One part at a time (lib/parts.js): what comes after the current part is not shown until they go on. Which part they are
-  // in follows from their saved place, so nothing new is kept but the choice itself, on this device.
+  // in follows from their saved place, so nothing new is kept but the choice itself, a setting on the account.
   const navigate = useNavigate();
   const wordCount = state.status === 'ready' ? state.assignment.documents[0]?.wordCount ?? null : null;
-  const parts = useMemo(() => (content && pace.ready ? partsOf(content, { wpm: paceFor(pace.baseline).wpm, help: pace.help, wordCount }) : []), [content, pace.ready, pace.baseline, pace.help, wordCount]);
-  const [inParts, setInParts] = useState(() => readsInParts(account));
+  const [parts, setParts] = useState([]);
+  const hasContent = Boolean(content);
+  useEffect(() => {
+    if (!hasContent) return undefined;
+    let cancelled = false;
+    fetchParts(assignmentId, session.sessionToken, account).then((p) => { if (!cancelled) setParts(p); });
+    return () => { cancelled = true; };
+  }, [hasContent, assignmentId, session.sessionToken, account]);
+  const [chosen, setChosen] = useState(null); // what they picked on this page; until then, their setting
+  const inParts = chosen ?? pace.inParts;
+  const offeredOpen = useRef(new Set());
   const [reached, setReached] = useState(null); // the part they have opened up to
   const partOn = inParts && parts.length > 0;
   const partNow = partOn ? Math.min(parts.length - 1, reached ?? partAt(parts, startIndex)) : 0;
-  const partMinutes = (i) => estimateMinutes({ wordCount: Math.max(1, parts[i].words), baseline: pace.baseline, help: pace.help })?.minutes ?? 1;
   function chooseParts(on) {
-    setReadsInParts(account, on);
+    saveSettings({ read_in_parts: on }, session.sessionToken).catch(() => {}); // not saved: this page still does as asked
     setReached(partAt(parts, here ?? startIndex));
-    setInParts(on);
+    setChosen(on);
   }
   // Going somewhere later in the reading (a link, a skipped stretch) opens the parts up to there, at once.
   const openTo = (index) => flushSync(() => setReached(partAt(parts, index)));
@@ -183,6 +192,7 @@ export default function ReaderPage() {
   if (state.status === 'ready' && state.doc?.content) {
     const { assignment, doc } = state;
     const lastPart = !partOn || partNow === parts.length - 1;
+    const lastTime = startIndex > 0 ? lastTimeLine(parts, partAt(parts, startIndex), saved.current.place?.at) : null;
     const Viewer = { pptx: SlideViewer, pdf: PdfViewer }[doc.content.format] ?? DocxViewer;
     return (
       <section className="reader">
@@ -208,8 +218,7 @@ export default function ReaderPage() {
         <Plants assignmentId={assignmentId} sessionToken={session.sessionToken} />
         <BeforeYouRead assignmentId={assignmentId} content={doc.content} sessionToken={session.sessionToken} />
         {parts.length > 0 && (
-          <PartsBar parts={parts} at={partNow} on={partOn} onChange={chooseParts}
-            minutes={partMinutes(partOn ? partNow : partAt(parts, here ?? startIndex))}
+          <PartsBar parts={parts} at={partOn ? partNow : partAt(parts, here ?? startIndex)} on={partOn} onChange={chooseParts}
             total={estimateMinutes({ wordCount, baseline: pace.baseline, help: pace.help })?.minutes ?? null} />
         )}
         <Annotator docKey={`a:${assignmentId}`} title={assignment.name || assignment.className}>
@@ -227,9 +236,10 @@ export default function ReaderPage() {
           />
         </Suspense>
         {partOn && !lastPart && (
-          <PartEnd at={partNow} count={parts.length} next={parts[partNow + 1]} minutes={partMinutes(partNow + 1)} onNext={nextPart} onStop={stopHere} />
+          <PartEnd at={partNow} parts={parts} offered={offeredOpen} onNext={nextPart} onStop={stopHere} />
         )}
         </Annotator>
+        {partOn && lastTime && <LastTime text={lastTime} />}
         <Detection assignmentId={assignmentId} />
         {lastPart && (
           <>

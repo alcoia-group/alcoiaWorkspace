@@ -263,3 +263,11 @@ html .docx-page:has(> [data-block][hidden]) { min-height: 0; }
 .part-end-next > span { font-weight: 400; }
 .part-end-do { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 @media (max-width: 700px) { .part-end { margin-bottom: 96px; } .part-end-do button { flex: 1 1 100%; } }
+.part-end-open { margin: 16px 0; padding: 16px 0; border-top: 1px solid var(--field-border); border-bottom: 1px solid var(--field-border); }
+.part-end-open > p { margin: 0 0 4px; }
+.part-end-open q { display: block; }
+.part-end-open .left-open-do { display: flex; margin-top: 10px; }
+.last-time { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; box-sizing: border-box; width: min(620px, calc(100% - 160px)); display: flex; align-items: flex-start; gap: 16px; padding: 14px 18px; background: #fff; border: 1px solid var(--field-border); border-radius: 4px; box-shadow: 0 10px 30px -14px rgba(20, 52, 42, 0.5); }
+.last-time p { margin: 0; flex: 1; }
+.last-time p > span { font-weight: 600; }
+@media (max-width: 700px) { .last-time { left: 12px; right: 76px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; transform: none; padding: 12px 14px; } }
