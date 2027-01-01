@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/teaching-focus.js, commit 6ee68110057e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/teaching-focus.js, commit 30ab2803f52e) by scripts/sync-detection.mjs. Do not edit here. */
 /* teaching-focus.js: fetches which paragraphs of an ASSIGNED reading the instructor marked as
  * important (and the learner has not already shown they know).
  *

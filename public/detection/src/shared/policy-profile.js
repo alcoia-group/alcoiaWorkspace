@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/policy-profile.js, commit 6ee68110057e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/policy-profile.js, commit 30ab2803f52e) by scripts/sync-detection.mjs. Do not edit here. */
 /* policy-profile.js: the learner's OWN adaptive profile, kept on their account so it follows them across devices.
  *
  *   GET  {profileUrl}  -> { cards: {type: {n, cooldownFactor, withhold}}, detectors: {key: {n, confidenceFactor}}, sensitivity, styles: {mode: [{style, n, trials, rate}]} }
@@ -14,7 +14,7 @@
  * are sent, so closing a tab does not lose them. Never throws: this must not become a failure on a reading path. */
 const PENDING_KEY = 'sra_policy_pending';
 const NUM = ['shown', 'answered', 'dismissed', 'quickDismissed', 'correct', 'selfReports', 'helped', 'notHelped', 'helpedInferred', 'notHelpedInferred'];
-export const EMPTY_PROFILE = Object.freeze({ cards: {}, detectors: {}, sensitivity: 1, styles: {} });
+export const EMPTY_PROFILE = Object.freeze({ cards: {}, detectors: {}, signals: {}, sensitivity: 1, styles: {} });
 
 export function createPolicyProfileManager(opts = {}) {
   const fetchImpl = opts.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
@@ -76,6 +76,7 @@ export function createPolicyProfileManager(opts = {}) {
       profile = {
         cards: data.cards && typeof data.cards === 'object' ? data.cards : {},
         detectors: data.detectors && typeof data.detectors === 'object' ? data.detectors : {},
+        signals: data.signals && typeof data.signals === 'object' ? data.signals : {},
         sensitivity: Number.isFinite(data.sensitivity) ? data.sensitivity : 1,
         styles: data.styles && typeof data.styles === 'object' ? data.styles : {},
       };

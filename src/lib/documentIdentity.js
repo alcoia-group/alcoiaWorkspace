@@ -85,6 +85,7 @@ export function countWords(content) {
   const walk = (blocks) => {
     for (const b of blocks ?? []) {
       if (b.type === 'paragraph' || b.type === 'heading') n += words(textOfRuns(b.runs));
+      else if (b.type === 'code') n += words(b.text);
       else if (b.type === 'list') for (const item of b.items ?? []) n += words(textOfRuns(item.runs));
       else if (b.type === 'table') for (const row of b.rows ?? []) for (const cell of row) walk(cell.blocks);
     }

@@ -11,6 +11,7 @@ import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 import { loadMarks } from '../lib/annotations.js';
 import { getIdentityRecord, listLocalFiles } from '../lib/localFiles.js';
 import { summarise } from '../lib/documentIdentity.js';
+import ConnectIdeas from '../components/ConnectIdeas.jsx';
 import KeptAndReviews from '../components/KeptAndReviews.jsx';
 import { PlantSummary, usePlantSummaries } from '../components/Plants.jsx';
 
@@ -174,6 +175,7 @@ export default function HomePage() {
           </details>
         </section>
         <KeptAndReviews sessionToken={session.sessionToken} />
+        <ConnectIdeas sessionToken={session.sessionToken} />
 
         {/* Own files are closed for the beta: shown only to someone who already has some, or once they open again. */}
         {(OWN_FILES_ON || recentFiles.length > 0) && (

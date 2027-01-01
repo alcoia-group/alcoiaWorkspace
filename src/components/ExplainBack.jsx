@@ -27,6 +27,7 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [links, setLinks] = useState([]);
   const [comingBack, setComingBack] = useState({ checkLater: 0, lookAgain: 0 });
   // Handed in before, on this device or any other: it never shows again.
   const [used, setUsed] = useState(() => wasUsedHere(assignmentId));
@@ -97,6 +98,7 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
     try {
       const res = await submitExplainBack(assignmentId, text, sessionToken, personal);
       setFeedback(res.ideas);
+      setLinks(res.links ?? []);
       setComingBack({ checkLater: res.checkLater ?? 0, lookAgain: res.lookAgain ?? 0 });
       setUsed(true);
       window.dispatchEvent(new CustomEvent('alcoia:growth')); // an idea explained from memory starts its plant
@@ -139,10 +141,12 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
         <div>
           <ul className="explain-back-ideas">
             {feedback.map((idea, i) => (
-              <li key={i} data-level={idea.level}>
-                <span className="eb-mark" aria-hidden="true">{MARK[idea.level]}</span>
+              <li key={i} data-level={idea.youWrote ? 'wrong' : idea.level}>
+                <span className="eb-mark" aria-hidden="true">{idea.youWrote ? '✗' : MARK[idea.level]}</span>
                 <span>
-                  <strong>{LABEL[idea.level]}.</strong> {idea.text}
+                  <strong>{idea.youWrote ? 'This went the other way' : LABEL[idea.level]}.</strong> {idea.text}
+                  {idea.youWrote && <span className="eb-says">You wrote: &ldquo;{idea.youWrote}&rdquo;</span>}
+                  {idea.copied && <span className="eb-says">This is close to the reading&rsquo;s own words. Could you say it without them?</span>}
                   {idea.says && (
                     <span className="eb-says">
                       The reading says: <q>{idea.says}</q>{' '}
@@ -153,6 +157,16 @@ export default function ExplainBack({ assignmentId, sessionToken, personal = fal
               </li>
             ))}
           </ul>
+          {links.length > 0 && (
+            <div className="eb-links">
+              <p><strong>How the ideas fit together</strong></p>
+              <ul>
+                {links.map((l, i) => (
+                  <li key={i}>{l.shown ? 'You showed' : 'You did not say'} how the first idea leads to the second: <q>{l.from}</q> <q>{l.to}</q></li>
+                ))}
+              </ul>
+            </div>
+          )}
           {comingBack.lookAgain > 0 && (
             <p className="muted">
               {comingBack.lookAgain === 1 ? 'One thing you wrote did not match the reading.' : `${comingBack.lookAgain} things you wrote did not match the reading.`} You will be asked about {comingBack.lookAgain === 1 ? 'it' : 'them'} again.

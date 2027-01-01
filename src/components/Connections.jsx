@@ -20,8 +20,9 @@ export default function Connections({ assignmentId, sessionToken }) {
       <ul>
         {items.map((d) => (
           <li key={d.assignmentId}>
-            Also in <a href={`/a/${d.assignmentId}`}>{d.title}</a>
-            {d.ideas.length > 0 && <span className="muted">: {d.ideas.join(', ')}</span>}
+            This has something in common with <a href={`/a/${d.assignmentId}`}>{d.title}</a>
+            {/* Which ideas they share is theirs to find first; ours is one click away. */}
+            {d.ideas.length > 0 && <details className="connections-shared"><summary>What do the two share? Think first, then look</summary><p>{d.ideas.join(', ')}</p></details>}
           </li>
         ))}
       </ul>
