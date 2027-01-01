@@ -167,7 +167,9 @@ export default function HomePage() {
               Until the due date you can open a reading as often as you like, and your answers count toward the class results.
             </p>
             <p>
-              After it, the reading leaves your list. Your notes stay in this browser.
+              After it, the reading leaves your list and its class results are final. Its ideas still come back to you as quick
+              checks. Your instructor then sees, beside the results, how many students who missed something got it right later.
+              Your notes stay in this browser.
             </p>
           </details>
         </section>

@@ -173,3 +173,6 @@ After the last review the plants and "needs a check" are asked for again (`live.
 
 ## 1 January 2027: ideas never asked about
 "Ready to check again" can hold up to two ideas the student read and has not answered a question on (`why: 'not_asked'`, decided by the server). The line above the question says so. They have no plant yet. Seen in Chromium against a local server at 1280 and 390 px.
+
+## 1 January 2027: what students are told about the due date
+"How due dates work" on the overview says that the class results are final at the due date, that ideas keep coming back, and that the instructor then sees how many who missed something got it right later. It is a promise: change it only with the server's rule (`after_close`).
