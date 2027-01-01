@@ -17,6 +17,8 @@ const WHY = { helped: 'and needed an explanation then', missed: 'and missed it t
 function origin(r) {
   const from = r.reading ? `From ${r.reading}.` : '';
   if (!r.firstMet) return from;
+  // Read without trouble and without a question, so nobody knows yet, the reader included.
+  if (r.why === 'not_asked') return `${from} You read this on ${dayLong(r.firstMet)} and have not answered a question on it yet.`.trim();
   return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
 }
 
