@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/shared/plants.js, commit 23a068866601) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/shared/plants.js, commit 6ee68110057e) by scripts/sync-detection.mjs. Do not edit here. */
 /* plants.js: the five plants an idea grows through (server: alcoiaServer src/knowledgeState/growth.js decides which one).
  * Drawings from the Vadivam icon set (MIT, notice in docs/NOTICE.md), the same five the workspace uses. They stand beside
  * the plant's name and are never the only sign. */
@@ -15,7 +15,8 @@ export const plantOf = (stage) => PLANTS[stage - 1] || null;
 export function growthLine(growth, t, lang) {
   const now = plantOf(growth?.stage);
   if (!now) return null;
-  const idea = growth.idea || t('grow.thisIdea', lang);
+  // The name starts the line, so it gets a capital, except a name like mRNA.
+  const idea = growth.idea?.replace(/^\p{Ll}(?=\p{Ll}*(?:\P{L}|$))/u, (c) => c.toUpperCase()) || t('grow.thisIdea', lang);
   const name = (p) => t(`grow.${p.key}`, lang);
   const before = plantOf(growth.from);
   if (!before && growth.stage === 1) return t('grow.new', lang, { idea });

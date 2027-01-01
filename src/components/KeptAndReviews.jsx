@@ -1,6 +1,6 @@
 import Glyph from './Glyph.jsx';
 import { STAGE_NAMES, growthLine } from '../lib/plants.js';
-import { useLive } from '../lib/live.js';
+import { live, useLive } from '../lib/live.js';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '../lib/api.js';
 import { useBetaQuestions } from '../lib/beta.js'; // BETA-FEEDBACK
@@ -93,6 +93,7 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   function next() {
     setDue((d) => d.filter((x) => x.reviewId !== result.review.reviewId));
     setOpen(null); setResult(null); setRetry(null); setChoices(null);
+    if (due.length <= 1) live.refresh(); // the last one: the plants and what still needs a check are asked for again
     if (betaOn) setBetaAsked(true); // BETA-FEEDBACK: the beta question comes with the first review only
   }
 

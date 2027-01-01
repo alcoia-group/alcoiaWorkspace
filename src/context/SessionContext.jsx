@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { apiPost } from '../lib/api.js';
+import { switchOwner } from '../lib/deviceOwner.js';
 import { live } from '../lib/live.js';
 import { getSession, setSession as persistSession, clearSession as clearPersistedSession } from '../lib/session.js';
 
@@ -13,6 +14,7 @@ export function SessionProvider({ children }) {
       session,
       signIn(sessionData) {
         live.clear();
+        switchOwner(sessionData.email);
         persistSession(sessionData);
         setSessionState(sessionData);
       },

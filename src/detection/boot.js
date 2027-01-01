@@ -59,6 +59,7 @@ export async function startDetection({ assignmentId = null, observers = null, lo
   onStop(installPlatform(platform));
   const { chrome } = platform;
   globalThis.__ALCOIA_PLATFORM__ = { backendOrigin: new URL(API_BASE_URL).origin, readerOrigin: window.location.origin, noQuizOffer: true };
+  globalThis.__ALCOIA_OPEN_SHADOW__ = true; // this page is ours; on other sites the extension seals what it draws
   // config.js reads __ALCOIA_PLATFORM__ once, when it first runs; the origins do not change within a page.
   await import(/* @vite-ignore */ `${DETECTION_BASE}/src/shared/config.js`);
   if (stopped) return stop;
