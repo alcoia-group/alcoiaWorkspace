@@ -189,3 +189,8 @@ After the last review the plants and "needs a check" are asked for again (`live.
 - **Learner analytics** opens with one plain answer (`lib/ownLinks.js`), said only when true. The figures are under "All the details". It says "get right on your own", not "explain", because some of those answers were picked.
 - **Reviews:** both sentences of a question that needs two parts, and a doubt step after a new case, which is never sent. "Next" opens the next one.
 Detection synced (extension CLAUDE.md, same date).
+
+## 1 January 2027: pages in columns, and the time left
+- Which column is being read is settled by the synced tracker (`signals/columns.js`, extension CLAUDE.md, same date). `lib/pdfPassages.js` only says which page each paragraph is on and the places it covers (`sheet`, `boxes`).
+- **The time left goes by words** (`lib/wordsAhead.js`), not by pages: in a PDF it follows the paragraph being read (`alcoia:place`, this tab only), so it goes down within a page, one column after the other. Sources and addresses are not counted. The share is saved with the place, on this device, for the lists.
+Seen in Chromium against a local server: a PDF in two columns and one in three, read by scrolling. Not with a real reader.

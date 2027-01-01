@@ -6,7 +6,7 @@ import { useSession } from '../context/SessionContext.jsx';
 import { fetchMyAssignments } from '../lib/assignments.js';
 import { formatDue, formatLabel } from '../lib/format.js';
 import { estimateMinutes, formatMinutes, minutesLeft } from '../lib/readingTime.js';
-import { fractionLeft, loadPosition } from '../lib/resume.js';
+import { leftOf, loadPosition } from '../lib/resume.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 import { loadMarks } from '../lib/annotations.js';
 import { getIdentityRecord, listLocalFiles } from '../lib/localFiles.js';
@@ -87,7 +87,7 @@ export default function HomePage() {
   const enriched = open.map((a) => {
     const est = pace.ready ? estimateMinutes({ wordCount: a.documents[0]?.wordCount, baseline: pace.baseline, help: pace.help }) : null;
     const place = loadPosition(account, a.assignmentId);
-    const left = place ? fractionLeft(place.index, place.total) : null;
+    const left = place ? leftOf(place) : null;
     return {
       ...a,
       est,

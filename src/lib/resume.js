@@ -12,20 +12,22 @@ export function loadPosition(account, id) {
   try {
     const p = JSON.parse(localStorage.getItem(keyFor(account, id)) || 'null');
     if (!p || !Number.isInteger(p.index) || !Number.isInteger(p.total) || p.total < 1 || p.index < 0 || p.index >= p.total) return null;
-    return { index: p.index, total: p.total, at: Number(p.at) || null };
+    return { index: p.index, total: p.total, at: Number(p.at) || null, left: p.left >= 0 && p.left <= 1 ? p.left : null };
   } catch {
     return null;
   }
 }
 
-export function savePosition(account, id, index, total) {
+// left: the share of the words still ahead (lib/wordsAhead.js), when it is known.
+export function savePosition(account, id, index, total, left = null) {
   try {
-    localStorage.setItem(keyFor(account, id), JSON.stringify({ index, total, at: Date.now() }));
+    localStorage.setItem(keyFor(account, id), JSON.stringify({ index, total, at: Date.now(), ...(Number.isFinite(left) ? { left } : {}) }));
   } catch { /* storage blocked: the place is just not remembered */ }
 }
 
 // Share of the material still ahead, counting the part on screen: the first page is 100% left, the last is 1/total.
 export const fractionLeft = (index, total) => (total > 0 ? (total - index) / total : null);
+export const leftOf = (place) => place.left ?? fractionLeft(place.index, place.total);
 
 // For a viewer. `resume` is { initial, total, onPosition } from the reader page (or undefined for a viewer with no
 // place to keep). report(index) is ignored until arm() is called, so the viewer's own first measurements (it always

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/pdf-handler.js, commit 30ab2803f52e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/pdf-handler.js, commit 9d4ff9271a48) by scripts/sync-detection.mjs. Do not edit here. */
 /*
   PDF Handler (ES module)
   - Exports initPDFHandler() which scans for PDF textLayers or uses PDF.js
@@ -17,6 +17,8 @@
   do with its own fetch/render path, duplicate of content.js's, is a design
   decision nobody made, not a bug fix.
 */
+
+import { blocksInReadingOrder } from './signals/columns.js';
 
 /* Pure, stateless, re-callable grouping of the DOM's current .textLayer spans
  * into paragraphs (line-grouping by rounded top, then line-grouping into
@@ -37,6 +39,39 @@
  * single snapshot per call (its existing, unchanged behaviour for manual
  * point-lookup extraction) — this export changes nothing about that path,
  * it only factors out the part both paths already needed identically. */
+function paragraphsOf(block, inColumns) {
+  const out = [];
+  const lines = [];
+  block.forEach(({ sp, r }) => {
+    const top = Math.round(r.top);
+    let line = lines.find((l) => Math.abs(l.top - top) < 6);
+    if (!line) { line = { top, spans: [], bottom: r.bottom, left: r.left, right: r.right }; lines.push(line); }
+    line.spans.push(sp);
+    line.bottom = Math.max(line.bottom, r.bottom);
+    line.left = Math.min(line.left, r.left);
+    line.right = Math.max(line.right, r.right);
+  });
+  if (inColumns) lines.sort((a, b) => a.top - b.top);
+  const left = Math.min(...lines.map((l) => l.left));
+  const right = Math.max(...lines.map((l) => l.right));
+  lines.forEach((ln, i) => {
+    const txt = ln.spans.map((s) => s.textContent.trim()).join(' ');
+    const last = out[out.length - 1];
+    const before = lines[i - 1];
+    // Papers in columns rarely leave a gap between paragraphs: the next one is indented, or the last line stops short.
+    // Without this a whole column was one paragraph.
+    const high = ln.bottom - ln.top;
+    const opens = inColumns && before && ((ln.left - left > high * 0.5 && before.left - left < high * 0.3)
+      || (right - before.right > high * 2 && /[.!?:]["”’)]?$/.test(before.spans[before.spans.length - 1].textContent.trim())));
+    if (last && !opens && Math.abs(ln.top - last.bottom) < 12) {
+      last.text += '\n' + txt;
+      last.spans.push(...ln.spans);
+      last.bottom = Math.max(last.bottom, ln.bottom);
+    } else out.push({ text: txt, spans: [...ln.spans], bottom: ln.bottom });
+  });
+  return out;
+}
+
 export function groupTextLayerParagraphs(doc = document) {
   const textLayers = doc.querySelectorAll('.textLayer');
   if (!textLayers || textLayers.length === 0) return [];
@@ -45,35 +80,13 @@ export function groupTextLayerParagraphs(doc = document) {
   textLayers.forEach((layer) => {
     const spans = Array.from(layer.querySelectorAll('span')).filter((s) => s.textContent && s.textContent.trim());
     if (!spans.length) return;
-    const lines = [];
-    spans.forEach((sp) => {
-      const r = sp.getBoundingClientRect();
-      const top = Math.round(r.top);
-      let line = lines.find((l) => Math.abs(l.top - top) < 6);
-      if (!line) { line = { top, spans: [], bottom: r.bottom }; lines.push(line); }
-      line.spans.push(sp);
-      line.bottom = Math.max(line.bottom, r.bottom);
-    });
-    let cur = null;
-    lines.forEach((ln) => {
-      const txt = ln.spans.map((s) => s.textContent.trim()).join(' ');
-      if (!cur) {
-        cur = { id: `pdf-p-${pid++}`, text: txt, spans: [...ln.spans], bottom: ln.bottom };
-        out.push(cur);
-      } else {
-        const last = out[out.length - 1];
-        if (Math.abs(ln.top - last.bottom) < 12) {
-          last.text += '\n' + txt;
-          last.spans.push(...ln.spans);
-          last.bottom = Math.max(last.bottom, ln.bottom);
-        } else {
-          cur = { id: `pdf-p-${pid++}`, text: txt, spans: [...ln.spans], bottom: ln.bottom };
-          out.push(cur);
-        }
-      }
-    });
+    // A page in columns is read down one and then the next: each is grouped on its own. Line by line across the page, a
+    // two-column paper came out as half-sentences of both.
+    const items = spans.map((sp) => { const r = sp.getBoundingClientRect(); return { sp, r, left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+    const blocks = blocksInReadingOrder(items);
+    for (const block of blocks) out.push(...paragraphsOf(block, blocks.length > 1).map((p) => ({ ...p, id: `pdf-p-${pid++}`, page: layer })));
   });
-  return out.map(({ id, text, spans }) => ({ id, text, spans }));
+  return out.map(({ id, text, spans, page }) => ({ id, text, spans, page }));
 }
 
 /* Union bounding rect of a group's live spans, measured fresh every call —

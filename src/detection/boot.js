@@ -16,7 +16,7 @@ let active = null; // one detector per page
 
 import { markSeen, readSeen } from '../lib/proveSkip.js';
 import { documentBlocks } from './documentBlocks.js';
-import { movedToNextColumn, pdfPassageOf } from '../lib/pdfPassages.js';
+import { passageIndexOf, pdfPassageOf } from '../lib/pdfPassages.js';
 import { registerAsk, registerGoTo, setLeftOpen } from './leftOpenBridge.js';
 import { registerSelfReportAt, setSelfReportEnabled } from './selfReportBridge.js';
 
@@ -35,7 +35,13 @@ function observeHost(host, observers) {
     try { observers[name]?.(...args); } catch { /* an observer never affects the detection */ }
     return host[name]?.(...args);
   };
-  return { ...host, onStruggle: watch('onStruggle'), onParagraphRead: watch('onParagraphRead') };
+  return { ...host, onStruggle: watch('onStruggle'), onParagraphRead: watch('onParagraphRead'), setCurrentParagraph: watch('setCurrentParagraph') };
+}
+
+// Which paragraph of a PDF is being read, for the reading time left on the page (lib/wordsAhead.js). Stays in this tab.
+function tellPlace({ data } = {}) {
+  const paragraph = passageIndexOf(data);
+  if (paragraph !== null) window.dispatchEvent(new CustomEvent('alcoia:place', { detail: { paragraph } }));
 }
 
 export async function startDetection({ assignmentId = null, observers = null, log = () => {}, warn = (...a) => console.warn('[alcoia]', ...a) } = {}) {
@@ -171,10 +177,8 @@ export async function startDetection({ assignmentId = null, observers = null, lo
     loadModule,
     comprehensionMonitor: hostApi.comprehensionMonitor,
     settings: () => ({ assistantEnabled: settingsNow.assistantEnabled, comprehensionCheckEnabled: settingsNow.comprehensionCheckEnabled, debugEnabled: false }),
-    host: observers ? observeHost(hostApi.host, observers) : hostApi.host,
+    host: observeHost(hostApi.host, { ...observers, setCurrentParagraph: tellPlace }),
     paragraphTrackerOpts: { blockSource: readerBlockSource, ownerOf: pdfPassageOf },
-    // Going from the foot of one column of a PDF to the top of the next is not going back to re-read.
-    scrolledToNextColumn: movedToNextColumn,
     // Full screen for Word and PDF makes the reading area (.annotator) a fixed box that scrolls on its own, so the
     // window never fires 'scroll'. Name it so the tracker follows scrolling there too (lib/fullscreen.js, index.css).
     scrollRoot: () => (document.documentElement.classList.contains('is-fullscreen') ? document.querySelector('.annotator') : null),
