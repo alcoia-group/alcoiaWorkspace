@@ -194,3 +194,6 @@ Detection synced (extension CLAUDE.md, same date).
 - Which column is being read is settled by the synced tracker (`signals/columns.js`, extension CLAUDE.md, same date). `lib/pdfPassages.js` only says which page each paragraph is on and the places it covers (`sheet`, `boxes`).
 - **The time left goes by words** (`lib/wordsAhead.js`), not by pages: in a PDF it follows the paragraph being read (`alcoia:place`, this tab only), so it goes down within a page, one column after the other. Sources and addresses are not counted. The share is saved with the place, on this device, for the lists.
 Seen in Chromium against a local server: a PDF in two columns and one in three, read by scrolling. Not with a real reader.
+
+## 2 January 2027: detection synced (waits for the notice)
+"Connect two ideas" does not show while the server answers 404 (`FEATURE_CONNECT_IDEAS`), and the signs before "I'm stuck" are not counted until the profile allows it (extension CLAUDE.md, same date).

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/signal-names.js, commit 9d4ff9271a48) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/signal-names.js, commit cee13de5a775) by scripts/sync-detection.mjs. Do not edit here. */
 /* signal-names.js: one plain name per reading signal, and which of them showed in the last minute.
  *
  * A reader who says "I'm stuck" is the best evidence there is of what real trouble looked like just before. The names go
