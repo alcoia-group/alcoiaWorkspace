@@ -1,5 +1,5 @@
 import { useLive } from '../lib/live.js';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { fetchLearnerAnalytics, CONSOLE_URL, MARKETING_URL } from '../lib/analytics.js';
@@ -29,6 +29,35 @@ function AssignmentLabel({ item }) {
       <Link className="row-link" to={`/a/${a.assignmentId}`} reloadDocument>{a.name || a.className}</Link>
       {a.name && a.className && <div className="muted">{a.className}</div>}
     </>
+  );
+}
+
+// The page's one question: am I getting better at understanding hard things alone? Said only when it is true.
+function PlainAnswer({ independence, connections }) {
+  const lines = plainAnswer(independence);
+  const alone = independence?.nowAlone ?? [];
+  const made = (connections ?? []).filter((c) => c.verdict !== 'none_seen');
+  return (
+    <section className="an-answer" aria-labelledby="an-answer">
+      <h2 id="an-answer" className="visually-hidden">How you are doing</h2>
+      {lines.length > 0 ? lines.map((l, i) => (
+        <Fragment key={l}>
+          <p className={i === 0 ? 'an-answer-first' : undefined}>{l}</p>
+          {i === 0 && alone.length > 0 && <p className="muted">{alone.slice(0, 12).join(', ')}{alone.length > 12 ? ` and ${alone.length - 12} more` : ''}</p>}
+        </Fragment>
+      )) : (
+        <p className="an-answer-first">It is too early to say how you are changing.</p>
+      )}
+      {lines.length === 0 && <p className="muted">It takes a few readings, and ideas that come back after a day or more.</p>}
+      {made.length > 0 && (
+        <>
+          <h3>Links you made between readings</h3>
+          <ul>
+            {made.slice(0, 6).map((c) => <li key={`${c.a}|${c.b}`}>{c.a} and {c.b}: {LINK_KEPT[c.verdict]}</li>)}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -260,6 +289,7 @@ function Concepts({ items }) {
 }
 
 
+import { LINK_KEPT, plainAnswer } from '../lib/ownLinks.js';
 import SubjectRow from '../components/SubjectRow.jsx';
 import { LEVEL_LABEL, LEVEL_ORDER, LEVEL_TONE, countByLevel, CARD_LEAN, STYLE_LEAN, STYLE_WORDS, MODE_WORDS } from '../lib/subjects.js';
 
@@ -308,7 +338,7 @@ function Documents({ items }) {
               {d.daysSinceActivity !== null && <span className="muted">{d.daysSinceActivity === 0 ? 'last worked on today' : `last worked on ${plural(d.daysSinceActivity, 'day', 'days')} ago`}</span>}
             </div>
             <p>
-              {plural(d.passagesAnswered, 'passage', 'passages')} answered, {d.passagesCorrect} answered correctly with no misses
+              {plural(d.passagesAnswered, 'passage', 'passages')} answered{d.passagesCorrect > 0 ? `, ${d.passagesCorrect} right from the start` : ''}
               {d.passagesWorthAnotherLook > 0 ? `, ${d.passagesWorthAnotherLook} worth another look` : ''}
               {d.reviewsWaiting > 0 ? `, ${plural(d.reviewsWaiting, 'review', 'reviews')} waiting` : ''}.
             </p>
@@ -418,22 +448,27 @@ export default function AnalyticsPage() {
       )}
       {data?.state === 'ready' && (
         <>
-          <Overview o={data.overview} />
-          <Review r={data.review} />
+          <PlainAnswer independence={data.independence} connections={data.connections} />
           <Subjects items={data.subjects} />
           <Documents items={data.documents} />
           <PersonalFiles items={data.personalFiles} />
-          <NeedsWork items={data.needsWork} />
-          <ExplainBackSection items={data.explainBack ?? []} />
-          <Progress p={data.progress} />
-          <Revisited r={data.revisited} />
-          <Concepts items={data.concepts} />
-          <HelpWorked h={data.helpWorked} />
-          <StrugglePattern s={data.strugglePattern} />
-          <Recent r={data.recent} />
-          {data.truncated && <p className="muted">Showing your most recent passages only.</p>}
+          <details className="an-more">
+            <summary>All the details</summary>
+            <Overview o={data.overview} />
+            <Review r={data.review} />
+            <NeedsWork items={data.needsWork} />
+            <ExplainBackSection items={data.explainBack ?? []} />
+            <Progress p={data.progress} />
+            <Revisited r={data.revisited} />
+            <Concepts items={data.concepts} />
+            <HelpWorked h={data.helpWorked} />
+            <StrugglePattern s={data.strugglePattern} />
+            <Recent r={data.recent} />
+            {data.truncated && <p className="muted">Showing your most recent passages only.</p>}
+          </details>
           <details className="an-how">
             <summary>How these are worked out</summary>
+            <p>An idea counts as yours when you once missed it or needed help, and got it right without help a day or more later. Needing less help compares your latest readings with earlier ones whose text was no harder, and is said only when the difference is clear.</p>
             <p>Every figure is counted from the answers and review schedule alcoia keeps for you. Time spent, reading speed and attention are not measured, and nothing is compared with anyone else.</p>
             <p>A passage is &ldquo;not yet established&rdquo; until you answer it correctly once. After that it is reviewed after 1, 3, 7, 14 and 30 days as you recall it; a miss moves it back a step. &ldquo;Well retained&rdquo; means three or more successful recalls.</p>
           </details>

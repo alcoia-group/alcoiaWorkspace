@@ -1,3 +1,8 @@
+# CLAUDE.md
+
+## First rule
+
+**Never let the AI do the thinking that the user should be doing.** Before building anything, ask what the person would have worked out on their own, and leave that part to them: their answer before ours, their example before ours, their link between two ideas before ours.
 
 ## 14 November 2026
 Overview shows "Ready to check again" (review queue, `KeptAndReviews.jsx`) and "Kept", both hidden when empty or when learner memory is off. Layout pass at the end of `index.css`: spacing scale, page padding by width, stacked tables and 2 x 2 stats on phones. Colours, fonts and controls unchanged. Detection copy re-synced.
@@ -170,3 +175,22 @@ A run of quick checks covers different ideas, and Sam gives a mistake people rea
 ## 31 December 2026: a shared computer
 Marks, notes, answers and what the reading help remembers are kept on the device, and were kept per reading, not per person: a classmate signing in on the same library computer saw them. `lib/deviceOwner.js` puts one person's aside when another signs in and brings them back later. A new key that starts with `alcoia_` is covered unless it is listed as shared there. Limit: an LMS sign-in that carries no address changes nothing until the reading opens with one. `__ALCOIA_OPEN_SHADOW__` is set in `boot.js` (extension CLAUDE.md, same date).
 After the last review the plants and "needs a check" are asked for again (`live.refresh()` in `KeptAndReviews.jsx`), and a line about an idea starts with a capital (`growthLine`, here and in the extension).
+
+## 1 January 2027: ideas never asked about
+"Ready to check again" can hold up to two ideas the student read and has not answered a question on (`why: 'not_asked'`, decided by the server). The line above the question says so. They have no plant yet. Seen in Chromium against a local server at 1280 and 390 px.
+
+## 1 January 2027: what students are told about the due date
+"How due dates work" on the overview says that the class results are final at the due date, that ideas keep coming back, and that the instructor then sees how many who missed something got it right later. It is a promise: change it only with the server's rule (`after_close`).
+
+## 1 January 2027: hard texts, and the reader's own thinking first
+- **PDFs use the server's paragraphs** (`lib/pdfPassages.js`): `textMap` says which pieces of a page belong to which paragraph. Two columns are followed in reading order. If the pieces do not add up, the old grouping is used. Checked in Chromium: every passage of a Word file and of a two-column PDF has the same id as on the server.
+- **Equations** (`viewers/Equation.jsx`) are drawn in a shadow root; the same thing as one line of text stays in the page at no size. Do not remove that line: the paragraph's id depends on it.
+- **Connect two ideas** (`ConnectIdeas.jsx`, overview): they pick and write first. No link is suggested, and one the readings do not settle is never called wrong. "Connections" above a reading names the other reading and asks what the two share before showing it.
+- **Learner analytics** opens with one plain answer (`lib/ownLinks.js`), said only when true. The figures are under "All the details". It says "get right on your own", not "explain", because some of those answers were picked.
+- **Reviews:** both sentences of a question that needs two parts, and a doubt step after a new case, which is never sent. "Next" opens the next one.
+Detection synced (extension CLAUDE.md, same date).
+
+## 1 January 2027: pages in columns, and the time left
+- Which column is being read is settled by the synced tracker (`signals/columns.js`, extension CLAUDE.md, same date). `lib/pdfPassages.js` only says which page each paragraph is on and the places it covers (`sheet`, `boxes`).
+- **The time left goes by words** (`lib/wordsAhead.js`), not by pages: in a PDF it follows the paragraph being read (`alcoia:place`, this tab only), so it goes down within a page, one column after the other. Sources and addresses are not counted. The share is saved with the place, on this device, for the lists.
+Seen in Chromium against a local server: a PDF in two columns and one in three, read by scrolling. Not with a real reader.

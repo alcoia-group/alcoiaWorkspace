@@ -4,14 +4,19 @@
 // own marked media, so time spent on a diagram lands on the diagram and is never read as slow reading of the text
 // next to it (the tracker does no pace maths on media blocks).
 //
+// Code (pre), a table of short values and a footnote are followed but not timed: nobody reads them at prose pace.
+//
 // Slides: the whole slide is ONE block. A slide is on screen all at once and its bullets are rarely 20 words each, so
 // per-bullet blocks left most slides with nothing the tracker would follow. A slide with a picture, chart or diagram,
 // or with fewer than MIN_TEXT_WORDS words, is media: its time is followed (moving on, going back) but not judged as
 // reading pace, because looking at a picture is part of reading a slide.
 //
-// PDFs come from their own text layer (pdfBlockSource); pictures drawn on a PDF page are not found here.
+// PDFs: the server's own paragraphs (lib/pdfPassages.js), or the text layer's grouping for a file the server has not read
+// (pdfBlockSource); pictures drawn on a PDF page are not found here.
+import { pdfBlocks } from '../lib/pdfPassages.js';
+
 const DOCUMENT_ROOTS = '[data-anno-scope]';
-const BLOCKS = 'p, li, blockquote, img';
+const BLOCKS = 'p, li, blockquote, pre, table[data-passage], img';
 const SLIDE_PICTURES = '.slide-image, .slide-placeholder';
 export const MIN_PICTURE_PX = 64; // smaller pictures are icons or bullets, not something to study
 export const MIN_TEXT_WORDS = 20; // the tracker's own floor for a text block
@@ -58,6 +63,8 @@ function slideBlock(doc, root, segmentation, lang) {
 }
 
 export function documentBlocks(doc, pdfBlockSource, segmentation) {
+  const known = pdfBlocks(doc, (t) => segmentation.countWords(t, segmentation.detectLanguage(doc)));
+  if (known) return known;
   const pdf = pdfBlockSource();
   if (pdf) return pdf;
   const lang = segmentation.detectLanguage(doc);
@@ -71,6 +78,15 @@ export function documentBlocks(doc, pdfBlockSource, segmentation) {
         if (bigEnough(el)) blocks.push({ el, words: 0, media: true });
         continue;
       }
+      if (el.parentElement?.closest('table[data-passage]')) continue; // a table of values is one passage, not a cell at a time
+      const passage = el.getAttribute?.('data-passage');
+      if (passage !== null && passage !== undefined) {
+        // Its text as the server has it ("Drug: aspirin; Dose: 75 mg."). Everything that reads a block asks for innerText.
+        if (el.innerText !== passage) Object.defineProperty(el, 'innerText', { value: passage, configurable: true });
+        blocks.push({ el, words: 0, media: true });
+        continue;
+      }
+      if ((el.tagName || '').toLowerCase() === 'pre' || el.classList?.contains('docx-note')) { blocks.push({ el, words: 0, media: true }); continue; }
       blocks.push({ el, words: segmentation.countWords(el.textContent || '', lang), media: false });
     }
   }

@@ -111,7 +111,6 @@ function FilesPageOn() {
         they stay when you close the tab, refresh or come back later. Clearing this site&rsquo;s data in your browser, or
         using another browser or device, means adding them again.
       </p>
-      <p className="muted">Single-column documents work best.</p>
 
       {pct != null && (
         <div className="usage" aria-label="Space used in this browser">

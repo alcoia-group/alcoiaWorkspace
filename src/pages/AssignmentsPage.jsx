@@ -5,7 +5,7 @@ import { useSession } from '../context/SessionContext.jsx';
 import { fetchMyAssignments, fetchSeatNotices, seenNoticeIds, markNoticeSeen } from '../lib/assignments.js';
 import { formatDue, formatLabel, isDueSoon, longReadingNotice } from '../lib/format.js';
 import { estimateMinutes, minutesLeft, lengthLine, basisNote } from '../lib/readingTime.js';
-import { fractionLeft, loadPosition } from '../lib/resume.js';
+import { leftOf, loadPosition } from '../lib/resume.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 
 export default function AssignmentsPage() {
@@ -66,7 +66,7 @@ export default function AssignmentsPage() {
               // this browser only). Shown once the pace has loaded, so the number does not change under the reader.
               const est = pace.ready ? estimateMinutes({ wordCount: a.documents[0]?.wordCount, baseline: pace.baseline, help: pace.help }) : null;
               const place = loadPosition(session.email ?? null, a.assignmentId);
-              const left = est && place ? minutesLeft(est.minutes, fractionLeft(place.index, place.total)) : null;
+              const left = est && place ? minutesLeft(est.minutes, leftOf(place)) : null;
               return (
               <tr key={a.assignmentId}>
                 <td>

@@ -6,6 +6,7 @@ import { Fragment, cloneElement, createContext, useContext, useEffect, useMemo, 
 // reads it like any article, while it looks like a document, not a web page.
 // Text goes through React only: nothing in the model is ever treated as markup.
 
+import Equation from './Equation.jsx';
 import AssetImage from './AssetImage.jsx';
 import ExplainPicture from './ExplainPicture.jsx';
 import { describePicture } from '../../lib/pictures.js';
@@ -23,8 +24,11 @@ const AnchorContext = createContext(null);
 
 function Runs({ runs }) {
   const goToAnchor = useContext(AnchorContext);
+  const formula = runs.every((r) => r.math || !String(r.text ?? '').trim());
   return runs.map((run, i) => {
-    let node = run.text;
+    let node = run.math ? <Equation tree={run.math} text={run.text} alone={formula} /> : run.text;
+    if (run.sup) node = <sup>{node}</sup>;
+    if (run.sub) node = <sub>{node}</sub>;
     if (run.bold) node = <strong>{node}</strong>;
     if (run.italic) node = <em>{node}</em>;
     if (run.underline) node = <u>{node}</u>;
@@ -74,7 +78,9 @@ function renderBlock(block, i, asset) {
         return <Tag key={i} className="docx-heading"><Runs runs={block.runs} /></Tag>;
       }
       case 'paragraph':
-        return <p key={i}><Runs runs={block.runs} /></p>;
+        return <p key={i} className={block.note ? 'docx-note' : undefined}><Runs runs={block.runs} /></p>;
+      case 'code':
+        return <pre key={i} className="docx-code"><code>{block.text}</code></pre>;
       case 'list': {
         const Tag = block.ordered ? 'ol' : 'ul';
         return (
@@ -87,7 +93,7 @@ function renderBlock(block, i, asset) {
       }
       case 'table':
         return (
-          <table key={i} className="docx-table">
+          <table key={i} className="docx-table" data-passage={block.text}>
             <tbody>
               {block.rows.map((row, r) => (
                 <tr key={r}>

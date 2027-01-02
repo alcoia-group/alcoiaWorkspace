@@ -20,6 +20,7 @@ import Connections from '../components/Connections.jsx';
 import { fetchSectionMarks, saveSectionMarks } from '../lib/sectionMarks.js';
 import { wordLayout } from '../lib/proveSkip.js';
 import { estimateMinutes, minutesLeft, formatMinutes } from '../lib/readingTime.js';
+import { wordsAhead } from '../lib/wordsAhead.js';
 import { fractionLeft, loadPosition, savePosition } from '../lib/resume.js';
 import { LastTime, PartEnd, PartsBar } from '../components/Parts.jsx';
 import { lastTimeLine, partAt } from '../lib/parts.js';
@@ -111,10 +112,21 @@ export default function ReaderPage() {
   }
   const startIndex = saved.current.place && saved.current.place.total === total ? saved.current.place.index : 0;
   const [here, setHere] = useState(null); // index once the viewer reports
+  const words = useMemo(() => wordsAhead(content), [content]);
   const onPosition = useCallback((index) => {
     setHere(index);
-    savePosition(account, assignmentId, index, total);
-  }, [account, assignmentId, total]);
+    savePosition(account, assignmentId, index, total, words?.ahead(index));
+  }, [account, assignmentId, total, words]);
+  // In a PDF, the paragraph being read: the time left goes down within a page, one column after the other.
+  const [paragraph, setParagraph] = useState(null);
+  useEffect(() => {
+    const on = (e) => setParagraph(e.detail.paragraph);
+    window.addEventListener('alcoia:place', on);
+    return () => window.removeEventListener('alcoia:place', on);
+  }, []);
+  useEffect(() => {
+    if (here !== null && paragraph !== null && words) savePosition(account, assignmentId, here, total, words.ahead(here, paragraph));
+  }, [account, assignmentId, here, paragraph, total, words]);
   const resume = useMemo(() => (total > 0 ? { initial: startIndex, onPosition } : undefined), [total, startIndex, onPosition]);
 
   // One part at a time (lib/parts.js): what comes after the current part is not shown until they go on. Which part they are
@@ -159,7 +171,7 @@ export default function ReaderPage() {
     document.querySelector(content.format === 'pdf' ? `[data-page="${start + 1}"]` : `[data-block="${start}"]`)?.scrollIntoView?.({ block: 'start' });
   }
   function stopHere() {
-    savePosition(account, assignmentId, parts[partNow + 1].start, total);
+    savePosition(account, assignmentId, parts[partNow + 1].start, total, words?.ahead(parts[partNow + 1].start));
     navigate('/');
   }
 
@@ -218,7 +230,7 @@ export default function ReaderPage() {
             {(() => {
               if (!pace.ready || total === 0) return null;
               const est = estimateMinutes({ wordCount: assignment.documents[0]?.wordCount, baseline: pace.baseline, help: pace.help });
-              const left = est ? minutesLeft(est.minutes, fractionLeft(here ?? startIndex, total)) : null;
+              const left = est ? minutesLeft(est.minutes, words ? words.ahead(here ?? startIndex, paragraph) : fractionLeft(here ?? startIndex, total)) : null;
               if (left == null) return null;
               const note = est.basis === 'yours' ? 'at your pace' : 'at a typical pace';
               return <span className="crumb-left" title={`${note}${est.help ? ', with help cards' : ''}`}>{left < 1 ? 'Nearly done' : `About ${formatMinutes(left)} of reading left`}</span>;

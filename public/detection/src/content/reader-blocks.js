@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/reader-blocks.js, commit 6ee68110057e) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/reader-blocks.js, commit 9d4ff9271a48) by scripts/sync-detection.mjs. Do not edit here. */
 /* reader-blocks.js — paragraph source for the alcoia workspace's PDFs.
  *
  * On the workspace app (workspace.alcoia.app) Word and PowerPoint documents
@@ -36,7 +36,7 @@ export function createReaderBlockSource(doc = document) {
         elCache.set(g.id, el);
       }
       el.getBoundingClientRect = () => unionRect(g.spans);
-      return { el, words: countWords(g.text, lang), media: false };
+      return { el, words: countWords(g.text, lang), media: false, sheet: g.page };
     });
     for (const id of [...elCache.keys()]) { if (!seen.has(id)) elCache.delete(id); }
     return blocks;

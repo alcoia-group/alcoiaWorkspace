@@ -1,5 +1,6 @@
 import { useResume } from '../../lib/resume.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { notePdfPage, openPdfText } from '../../lib/pdfPassages.js';
 import MarkToggle, { OptionalBadge } from '../MarkToggle.jsx';
 import { pageUnit } from '../../lib/sectionMarks.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -110,6 +111,7 @@ async function drawPage({ pdf, number, scale, canvas, textHost, linkHost, onGoto
     const layer = new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: textHost, viewport });
     signal.onCancel(() => layer.cancel());
     await layer.render();
+    if (!signal.cancelled) notePdfPage(number, layer.textDivs);
   }
   if (linkHost && !signal.cancelled) await drawLinks({ pdf, page, number, viewport, host: linkHost, onGoto, signal });
   const hasPicture = findPicture && !signal.cancelled ? await pagePaintsPicture(page) : false;
@@ -137,7 +139,7 @@ function PdfPage({ pdf, number, scale, base, onNear, onGoto, describe, slot, lat
   const [hasPicture, setHasPicture] = useState(false);
   useEffect(() => { if (near) onNear?.(number); }, [near, number, onNear]);
   // A page of a part not opened yet holds no text, so detection cannot take it for something being read.
-  useEffect(() => { if (later) textRef.current?.replaceChildren(); }, [later]);
+  useEffect(() => { if (later) { textRef.current?.replaceChildren(); notePdfPage(number, null); } }, [later, number]);
   useEffect(() => {
     if (!near) return undefined;
     const signal = makeSignal();
@@ -219,6 +221,8 @@ export default function PdfViewer({ content, title, asset, onDownload, marks, re
   const bankId = asset.local ? null : (asset.assignmentId ?? asset.personalId);
   // "Explain a picture on this page": assigned readings only. The page as drawn here is sent as an image; the server
   // keeps the answer for 24 hours and never as the class's description of that page.
+  // Before the first page is drawn, so its text can be matched to the server's paragraphs.
+  useEffect(() => openPdfText(content), [content]);
   const describe = useMemo(() => (asset.assignmentId && !asset.local
     ? (page, blob) => describePdfPage({ assignmentId: asset.assignmentId, page, blob, sessionToken: asset.sessionToken })
     : null), [asset.assignmentId, asset.local, asset.sessionToken]);

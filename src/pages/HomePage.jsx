@@ -6,11 +6,12 @@ import { useSession } from '../context/SessionContext.jsx';
 import { fetchMyAssignments } from '../lib/assignments.js';
 import { formatDue, formatLabel } from '../lib/format.js';
 import { estimateMinutes, formatMinutes, minutesLeft } from '../lib/readingTime.js';
-import { fractionLeft, loadPosition } from '../lib/resume.js';
+import { leftOf, loadPosition } from '../lib/resume.js';
 import { useReadingEstimate } from '../lib/useReadingEstimate.js';
 import { loadMarks } from '../lib/annotations.js';
 import { getIdentityRecord, listLocalFiles } from '../lib/localFiles.js';
 import { summarise } from '../lib/documentIdentity.js';
+import ConnectIdeas from '../components/ConnectIdeas.jsx';
 import KeptAndReviews from '../components/KeptAndReviews.jsx';
 import { PlantSummary, usePlantSummaries } from '../components/Plants.jsx';
 
@@ -86,7 +87,7 @@ export default function HomePage() {
   const enriched = open.map((a) => {
     const est = pace.ready ? estimateMinutes({ wordCount: a.documents[0]?.wordCount, baseline: pace.baseline, help: pace.help }) : null;
     const place = loadPosition(account, a.assignmentId);
-    const left = place ? fractionLeft(place.index, place.total) : null;
+    const left = place ? leftOf(place) : null;
     return {
       ...a,
       est,
@@ -167,11 +168,14 @@ export default function HomePage() {
               Until the due date you can open a reading as often as you like, and your answers count toward the class results.
             </p>
             <p>
-              After it, the reading leaves your list. Your notes stay in this browser.
+              After it, the reading leaves your list and its class results are final. Its ideas still come back to you as quick
+              checks. Your instructor then sees, beside the results, how many students who missed something got it right later.
+              Your notes stay in this browser.
             </p>
           </details>
         </section>
         <KeptAndReviews sessionToken={session.sessionToken} />
+        <ConnectIdeas sessionToken={session.sessionToken} />
 
         {/* Own files are closed for the beta: shown only to someone who already has some, or once they open again. */}
         {(OWN_FILES_ON || recentFiles.length > 0) && (

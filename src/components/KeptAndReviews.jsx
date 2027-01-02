@@ -17,6 +17,8 @@ const WHY = { helped: 'and needed an explanation then', missed: 'and missed it t
 function origin(r) {
   const from = r.reading ? `From ${r.reading}.` : '';
   if (!r.firstMet) return from;
+  // Read without trouble and without a question, so nobody knows yet, the reader included.
+  if (r.why === 'not_asked') return `${from} You read this on ${dayLong(r.firstMet)} and have not answered a question on it yet.`.trim();
   return `${from} You first met this on ${dayLong(r.firstMet)} ${WHY[r.why] ?? ''}`.trim().replace(/\s+$/, '') + '.';
 }
 
@@ -52,6 +54,28 @@ function Typed({ review, busy, unchecked, onAnswer }) {
         <button type="submit" className="button" disabled={busy || !text.trim()}>{busy ? 'Checking' : 'Check'}</button>
       </p>
     </form>
+  );
+}
+
+// Past using an idea comes doubting it. Nobody marks this step and nothing is sent: they say what would make them doubt the
+// claim, then hold it against the reasons the reading gives.
+function Doubt({ doubt }) {
+  const [text, setText] = useState('');
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="doubt">
+      <p>The reading claims: {doubt.claim}</p>
+      <label htmlFor="doubt-text"><strong>What would make you doubt it?</strong></label>
+      <textarea id="doubt-text" className="review-answer" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} disabled={shown} />
+      {!shown && <button type="button" className="button secondary" onClick={() => setShown(true)}>{text.trim() ? 'Compare with the reading\u2019s reasons' : 'Show the reading\u2019s reasons'}</button>}
+      {shown && (
+        <>
+          <p>What the reading gives for it:</p>
+          <ul>{doubt.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          <p className="muted small">{text.trim() ? 'Do they answer your doubt?' : 'Are they enough?'} This is for you. Nobody marks it.</p>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -91,8 +115,10 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
   }
 
   function next() {
-    setDue((d) => d.filter((x) => x.reviewId !== result.review.reviewId));
-    setOpen(null); setResult(null); setRetry(null); setChoices(null);
+    const rest = due.filter((x) => x.reviewId !== result.review.reviewId);
+    setDue(rest);
+    setOpen(rest[0] ?? null); // "Next" is the next one, not the card closed with a Start button again
+    setResult(null); setRetry(null); setChoices(null);
     if (due.length <= 1) live.refresh(); // the last one: the plants and what still needs a check are asked for again
     if (betaOn) setBetaAsked(true); // BETA-FEEDBACK: the beta question comes with the first review only
   }
@@ -138,7 +164,8 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
                 </>
               ) : (
                 <>
-                  <p className="muted small">The answer is in this sentence. Pick again:</p>
+                  <p className="muted small">{result.spanBefore ? 'You need both of these sentences. Pick again:' : 'The answer is in this sentence. Pick again:'}</p>
+                  {result.spanBefore && <blockquote className="review-span">{result.spanBefore}</blockquote>}
                   <blockquote className="review-span">{result.span}</blockquote>
                   <ul className="ov-list">
                     {open.choices.filter((c) => c.id !== result.picked).map((c) => (
@@ -156,9 +183,11 @@ export default function KeptAndReviews({ sessionToken, assignmentId = null }) {
                   <p><strong>{result.correct ? 'Right.' : retry === 'right' ? 'That’s it.' : 'Not this time.'}</strong> {result.explanation}</p>
                   {result.typed && <p className="muted small">You wrote: &ldquo;{result.typed}&rdquo;</p>}
                   {result.typed && !result.correct && result.answer && <p>The answer: {result.answer}</p>}
-                  {result.span && <p className="muted small">From the reading: &ldquo;{result.span}&rdquo;</p>}
+                  {result.spanBefore && <p className="muted small">Earlier in the reading: &ldquo;{result.spanBefore}&rdquo;</p>}
+                  {result.span && <p className="muted small">{result.spanBefore ? 'And later' : 'From the reading'}: &ldquo;{result.span}&rdquo;</p>}
                   {result.thenAndNow?.missedAt && <p className="muted">On {dayLong(result.thenAndNow.missedAt)} this was hard for you. Today you got it without help.</p>}
                   {growthLine(result.growth) && <p className="grew"><Glyph name={`grow${result.growth.stage}`} size={24} />{growthLine(result.growth)}</p>}
+                  {result.doubt && <Doubt key={result.review.reviewId} doubt={result.doubt} />}
                   {/* BETA-FEEDBACK */}
                   {betaOn && !betaAsked && <BetaRemembered sessionToken={sessionToken} />}
                 </>
