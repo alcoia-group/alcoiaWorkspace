@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/signals/columns.js, commit 9d4ff9271a48) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/signals/columns.js, commit cee13de5a775) by scripts/sync-detection.mjs. Do not edit here. */
 /* columns.js: pages with their text in two or three columns.
  *
  * Columns side by side cross the reading line together, so a height on the screen does not say which paragraph is being

@@ -1,4 +1,4 @@
-/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit 9d4ff9271a48) by scripts/sync-detection.mjs. Do not edit here. */
+/* Vendored from the alcoia browser extension (alcoia/src/content/host.js, commit cee13de5a775) by scripts/sync-detection.mjs. Do not edit here. */
 /* host.js — the orchestrator's host, extracted from content.js (item 30a)
  *
  * orchestrator.js depends on a `host` object with callbacks
@@ -733,10 +733,12 @@ export async function createHost(deps) {
   function noteSelfReport(previousState) {
     if (!previousState || ['on_pace', 'skimming', 'unknown'].includes(previousState)) profileRecord({ scope: 'detector', key: 'quiet', selfReports: 1 });
   }
-  // What the signals had shown in the minute before the reader said it themselves (signals/signal-names.js). Counts only.
+  // What the signals had shown in the minute before the reader said it themselves (signals/signal-names.js). Counts only, and only once
+  // the server says it may be counted (`beforeReport` in the profile): until then nothing is kept or sent.
   function noteBeforeReport(before) {
     const said = askedAbout?.doubted && Date.now() - askedAbout.at < 2000 ? 'doubt' : lastReported;
     if (!said) return;
+    if (!policyProfileManager?.getProfile?.().beforeReport) return;
     const names = Array.isArray(before) && before.length ? before : ['nothing'];
     profileRecord({ scope: 'detector', key: 'before:report', selfReports: 1 });
     for (const n of names) { profileRecord({ scope: 'detector', key: `before:${n}`, selfReports: 1 }); poolAdd('before_report', `${said}:${n}`); }
